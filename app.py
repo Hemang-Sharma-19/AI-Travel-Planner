@@ -1,4 +1,4 @@
-from flask import Flask,jsonify,request
+from flask import Flask,jsonify,request,render_template
 
 #create a flask application
 
@@ -7,7 +7,7 @@ app = Flask(__name__)
 #home page
 @app.route('/')
 def home():
-    return "Welcome to the AI-Travel-Planner"
+    return render_template('index.html') #changed after adding the index.html file in the templates folder
 #health check api
 
 @app.route('/api/health')

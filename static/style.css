@@ -1,0 +1,88 @@
+/* Apply to all elements */
+* {
+    box-sizing: border-box;
+}
+
+/* Style the webpage */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #29376b;
+    margin: 0;
+    padding: 10px 20px;
+    color: #263445;
+    max-width: 650px;
+    margin: 10px auto;
+}
+
+/* Main heading */
+h1 {
+    text-align: center;
+    font-size: 50px;
+    color: #26671f;
+}
+
+/* Description */
+p {
+    text-align: center;
+    font-size: 25px;
+    color: #64748b;
+}
+
+/* Travel form */
+form {
+    background-color: goldenrod;
+    padding: 40px;
+    border-radius: 40px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+/* Input labels */
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+/* Input fields */
+input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+
+/* Submit button */
+button {
+    width: 100%;
+    padding: 12px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+/* Button hover effect */
+button:hover {
+    background-color: #c8cede;
+}
+
+/* Response section */
+h3 {
+    margin-top: 30px;
+}
+
+pre {
+    background-color: white;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+/* Input focus effect */
+input:focus {
+    outline: 2px solid blue;
+    border-color: #2563eb;
+
+}

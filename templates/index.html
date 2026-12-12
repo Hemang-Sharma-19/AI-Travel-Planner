@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Travel Planner</title>
+
+    <!-- connect the external CSS file -->
+    <!-- rel = "stylesheet tell the browser that this file contains CSS styling"-->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+
+<!-- this is the main heading of the web page-->
+<h1>AI Travel Planner</h1>
+<p>Plan your next journey with us.</p>
+
+<form id="tripForm"> <!-- group all user inputs-->
+
+    <label>Destination:</label>
+    <input type="text" id="destination" required> <!-- id give a unique identifier -->
+
+    <br><br>
+
+    <label>Start Date:</label>
+    <input type="date" id="start_date" required>
+
+    <br><br>
+
+    <label>End Date:</label>
+    <input type="date" id="end_date" required>
+
+    <br><br>
+
+    <label>Budget:</label>
+    <input type="number" id="budget" min="1" required>
+
+    <br><br>
+
+    <button type="submit">Create Travel Plan</button>
+
+</form>
+
+<!-- display the response recieved from the flask-->
+ <!-- h3 creates the heading, pre displays the result while preserving formatting and line breaks-->
+ <h3>Server Response:</h3>
+    <pre id="result"></pre><!-- allow javascript to find this element -->
+
+    <script>
+
+    // Select the HTML form and result area 
+    const form = document.getElementById("tripForm");
+    const result = document.getElementById("result");
+
+
+    //here it waites till the user submits the form 
+    //listener waits for the event
+    form.addEventListener("submit", async function(event) {
+
+        // Prevent the webpage from refreshing 
+        event.preventDefault();
+
+        // collect the travel detailes entered by the user 
+         // creating a javascript object containing the all 4 travele details
+        const tripData = {
+            destination: document.getElementById("destination").value,
+            start_date: document.getElementById("start_date").value,
+            end_date: document.getElementById("end_date").value,
+            budget: document.getElementById("budget").value
+        };
+
+        try{
+
+            // send the travel data to the flask backend 
+             // bascially we are sending a post request
+            const response = await fetch ("/api/plan", {
+
+                method: "POST",
+                // specify the content type and send the data as JSON
+                headers: {
+                    "Content-Type": "application/json"
+
+                },
+                // convert the javascript obj into Json string
+                body: JSON.stringify(tripData)
+
+            });
+            //read the Json response recieved from the flask
+            const data = await response.json();
+
+            // display the response in the result area
+            // here null means: No custom replacement function
+            // 2 means: 2 indentation spaces
+            result.textContent = JSON.stringify(data, null, 2);
+
+        }
+        catch (error) {
+            // display any error that occurs during the process
+            result.textContent = "Error connecting to the server.";
+
+        }
+    });
+
+    </script>
+
+    </body>
+    </html>
