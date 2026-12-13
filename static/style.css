@@ -1,88 +1,171 @@
-/* Apply to all elements */
+
+/* Apply consistent sizing to all elements */
 * {
     box-sizing: border-box;
 }
 
-/* Style the webpage */
+/* Main webpage background */
 body {
-    font-family: Arial, sans-serif;
-    background-color: #29376b;
     margin: 0;
-    padding: 10px 20px;
-    color: #263445;
-    max-width: 650px;
-    margin: 10px auto;
+    min-height: 100vh;
+    padding: 30px 20px 50px;
+    font-family: Arial, sans-serif;
+    color: white;
+
+    background:
+        linear-gradient(rgba(8, 22, 42, 0.78),
+                        rgba(8, 22, 42, 0.86)),
+        linear-gradient(135deg, #101e35, #263b5a);
+
+    position: relative;
+    isolation: isolate;
+}
+
+/* World map background image */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+
+    background-image: url("world-map.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+
+    filter: brightness(0) invert(1);
+    opacity: 0.13;
+
+    z-index: -1;
+    pointer-events: none;
 }
 
 /* Main heading */
 h1 {
     text-align: center;
-    font-size: 50px;
-    color: #26671f;
+    font-size: clamp(38px, 5vw, 58px);
+    font-weight: 800;
+    margin: 0 0 25px;
+    color: white;
 }
 
-/* Description */
+/* Gold colour for AI Travel */
+h1 span {
+    color: #f8bd2f;
+}
+
+/* Subtitle */
 p {
     text-align: center;
-    font-size: 25px;
-    color: #64748b;
+    font-size: 24px;
+    color: #e1e8f1;
+    margin-bottom: 28px;
 }
 
-/* Travel form */
+/* Travel form card */
 form {
-    background-color: goldenrod;
-    padding: 40px;
-    border-radius: 40px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 40px 45px;
+
+    background: linear-gradient(135deg, #ffbd38, #ee9e00);
+
+    border-radius: 25px;
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
 }
 
 /* Input labels */
 label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 9px;
+    font-size: 17px;
     font-weight: bold;
+    color: #253044;
 }
 
 /* Input fields */
 input {
+    display: block;
     width: 100%;
-    padding: 11px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    margin-bottom: 15px;
+    padding: 13px 14px;
+    margin-bottom: 25px;
+
+    background-color: white;
+    color: #243247;
+
+    border: 1px solid #d4d9e2;
+    border-radius: 8px;
+
+    font-size: 16px;
+}
+
+/* Input focus effect */
+input:focus {
+    outline: none;
+    border: 2px solid #183b70;
+    box-shadow: 0 0 7px rgba(24, 59, 112, 0.3);
 }
 
 /* Submit button */
 button {
     width: 100%;
-    padding: 12px;
-    background-color: #2563eb;
+    padding: 14px;
+
+    background-color: #183b70;
     color: white;
+
     border: none;
-    border-radius: 6px;
+    border-radius: 9px;
+
+    font-size: 17px;
+    font-weight: bold;
     cursor: pointer;
-    font-size: 16px;
+
+    transition: 0.3s ease;
 }
 
-/* Button hover effect */
+/* Button hover */
 button:hover {
-    background-color: #c8cede;
+    background-color: #102849;
+    transform: translateY(-2px);
 }
 
-/* Response section */
+/* Server response heading */
 h3 {
-    margin-top: 30px;
+    max-width: 700px;
+    margin: 30px auto 12px;
+    color: white;
 }
 
+/* Server response display */
 pre {
-    background-color: white;
-    padding: 15px;
-    border-radius: 8px;
-    overflow-x: auto;
-}
-/* Input focus effect */
-input:focus {
-    outline: 2px solid blue;
-    border-color: #2563eb;
+    max-width: 700px;
+    margin: 0 auto;
 
+    padding: 20px;
+    border-radius: 12px;
+
+    background-color: rgba(255, 255, 255, 0.96);
+    color: #243247;
+
+    overflow-x: auto;
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+/* Mobile responsive design */
+@media (max-width: 600px) {
+
+    body {
+        padding: 25px 15px;
+    }
+
+    form {
+        padding: 25px 20px;
+    }
+
+    p {
+        font-size: 19px;
+    }
 }
