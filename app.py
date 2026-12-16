@@ -1,4 +1,24 @@
-from flask import Flask,jsonify,request,render_template
+import os
+
+from flask import Flask, jsonify, request, render_template
+from dotenv import load_dotenv
+from google import genai
+
+# Load environment variables from .env
+load_dotenv()
+
+# Retrieve Gemini API key
+api_key = os.getenv("GEMINI_API_KEY")
+
+# Check API key
+if not api_key:
+    raise ValueError("Gemini API key not found!")
+
+# Create Gemini client
+client = genai.Client(api_key=api_key)
+
+# Select the model that worked in our test
+MODEL = "gemini-3.5-flash-lite"
 
 #create a flask application
 
@@ -65,22 +85,76 @@ def create_plan():
             "message":"Budget must be a positive number"
         }),400
 
-    #if all validation pass,return the recieved travel details
-    return jsonify({
-        "status":"Success",
-        "message": "travel details recieved successfully",
+    
+    # Create a prompt using the user's travel details
+    prompt = f"""
+    You are an experienced travel planner.
 
-        #store the user's travel details in the response
-        "trip":{
-            "destination" : data.get("destination"),#get is method,we use parantheses
-            "start_date" : data.get("start_date"),
-            "end_date" : data.get("end_date"),
-            "budget" : budget
+    Create a personalised travel itinerary using these details:
 
-        }
+    Destination: {data.get("destination")}
+    Start Date: {data.get("start_date")}
+    End Date: {data.get("end_date")}
+    Total Budget: INR {budget}
 
-    }),201 #resource created
-        
+    Instructions:
+    1. Create a day-wise travel itinerary.
+    2. Suggest popular places to visit.
+    3. Include morning, afternoon and evening activities.
+    4. Suggest local food and experiences.
+    5. Provide an estimated budget breakdown.
+    6. Try to keep the complete trip within the user's budget.
+    7. Make the itinerary practical and easy to follow.
+    8. Do not claim that prices, opening hours or availability
+       are verified in real time. Clearly label estimates.
+
+    Present the result with clear headings for each day.
+    """
+
+    try:
+
+        # Send the prompt to Gemini
+        response = client.models.generate_content(
+            model=MODEL,
+            contents=prompt
+        )
+
+        # Retrieve the AI-generated itinerary
+        itinerary = response.text
+
+        # Check whether Gemini returned a response
+        if not itinerary:
+            return jsonify({
+                "status": "Error",
+                "message": "Gemini did not generate an itinerary."
+            }), 502
+
+        # Return the generated itinerary to the frontend
+        return jsonify({
+            "status": "Success",
+            "message": "AI travel itinerary generated successfully",
+
+            "trip": {
+                "destination": data.get("destination"),
+                "start_date": data.get("start_date"),
+                "end_date": data.get("end_date"),
+                "budget": budget
+            },
+
+            "itinerary": itinerary
+
+        }), 200
+
+    except Exception as error:
+
+        # Display the error in the Flask terminal
+        print("Gemini API error:", error)
+
+        return jsonify({
+            "status": "Error",
+            "message": "Unable to generate the travel itinerary."
+        }), 502
+
         
 
 
