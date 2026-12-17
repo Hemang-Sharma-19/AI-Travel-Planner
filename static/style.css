@@ -169,3 +169,103 @@ pre {
         font-size: 19px;
     }
 }
+/* Main travel plan section */
+.plan-result {
+    max-width: 700px;
+    margin: 35px auto;
+    color: white;
+}
+
+/* Trip details card */
+.trip-summary,
+.itinerary-card {
+    background: white;
+    color: #263445;
+    padding: 25px;
+    margin-top: 20px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Section headings */
+.plan-result h2 {
+    text-align: center;
+    color: #f8bd2f;
+}
+
+.plan-result h3 {
+    color: #183b70;
+    margin-top: 0;
+}
+
+/* Preserve itinerary formatting */
+.plan-result pre {
+    background: #f7f8fa;
+    padding: 15px;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+    font-family: Arial, sans-serif;
+}
+
+/* Error message */
+#errorMessage {
+    color: #ffb4b4;
+    text-align: center;
+    font-weight: bold;
+}
+/* Markdown itinerary container */
+.markdown-content {
+    background: #f7f8fa;
+    padding: 20px;
+    border-radius: 10px;
+
+    color: #263445;
+    font-size: 16px;
+    line-height: 1.8;
+
+    overflow-wrap: anywhere;
+}
+
+/* Itinerary headings */
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+    color: #183b70;
+    text-align: left;
+    margin-top: 22px;
+    margin-bottom: 12px;
+}
+
+/* Paragraphs */
+.markdown-content p {
+    text-align: left;
+    color: #263445;
+    font-size: 16px;
+    margin-bottom: 14px;
+}
+
+/* Bold text */
+.markdown-content strong {
+    color: #183b70;
+}
+
+/* Lists */
+.markdown-content ul,
+.markdown-content ol {
+    padding-left: 25px;
+    margin-bottom: 18px;
+}
+
+/* List items */
+.markdown-content li {
+    margin-bottom: 8px;
+}
+
+/* Horizontal divider */
+.markdown-content hr {
+    border: 0;
+    border-top: 1px solid #d4dce8;
+    margin: 20px 0;
+}

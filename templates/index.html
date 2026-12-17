@@ -46,14 +46,47 @@
 
 <!-- display the response recieved from the flask-->
  <!-- h3 creates the heading, pre displays the result while preserving formatting and line breaks-->
- <h3>Server Response:</h3>
-    <pre id="result"></pre><!-- allow javascript to find this element -->
+<!-- AI-generated travel plan -->
+<section id="planResult" class="plan-result" hidden>
+
+    <h2>Your Travel Plan</h2>
+
+    <!-- Display basic trip information -->
+    <div class="trip-summary">
+        <h3>Trip Details</h3>
+        <pre id="tripSummary"></pre>
+    </div>
+
+    <!-- Display Gemini-generated itinerary -->
+    <div class="itinerary-card">
+        <h3>Your AI-Generated Itinerary</h3>
+        <!-- chaning to remove the markdown formatting symbols -->
+        <div id="itinerary" class="markdown-content"></div>
+    </div>
+
+</section>
+
+<!-- Display errors -->
+<p id="errorMessage" role="alert"></p>
+
+
+    <!-- Markdown parser -->
+     <!-- converts the markdown to HTML -->
+<script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
+
+<!-- HTML sanitizer for security -->
+<!--remove unsafe HTML content-->
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
 
     <script>
 
     // Select the HTML form and result area 
     const form = document.getElementById("tripForm");
-    const result = document.getElementById("result");
+
+    const planResult = document.getElementById("planResult");
+    const tripSummary = document.getElementById("tripSummary");
+    const itineraryOutput = document.getElementById("itinerary");
+    const errorMessage = document.getElementById("errorMessage");
 
 
     //here it waites till the user submits the form 
@@ -69,7 +102,7 @@
             destination: document.getElementById("destination").value,
             start_date: document.getElementById("start_date").value,
             end_date: document.getElementById("end_date").value,
-            budget: document.getElementById("budget").value
+            budget: Number(document.getElementById("budget").value)
         };
 
         try{
@@ -88,20 +121,60 @@
                 body: JSON.stringify(tripData)
 
             });
-            //read the Json response recieved from the flask
+            // Read the response from Flask
             const data = await response.json();
 
-            // display the response in the result area
-            // here null means: No custom replacement function
-            // 2 means: 2 indentation spaces
-            result.textContent = JSON.stringify(data, null, 2);
+            // Check whether the request was successful
+            if (!response.ok) {
+
+                planResult.hidden = true;
+
+                errorMessage.textContent =
+                    data.message ||
+                    (data.missing_fields
+                        ? "Missing fields: " + data.missing_fields.join(", ")
+                        : "Unable to generate itinerary.");
+
+                return;
+            }
+
+            // Clear previous errors
+            errorMessage.textContent = "";
+
+            // Display trip details
+            tripSummary.textContent =
+                "Destination: " + data.trip.destination +
+                "\nStart Date: " + data.trip.start_date +
+                "\nEnd Date: " + data.trip.end_date +
+                "\nBudget: ₹" + data.trip.budget;
+
+            // Display the AI-generated itinerary
+            // Convert Gemini Markdown into HTML
+            const formattedItinerary = marked.parse(data.itinerary);
+
+            // Sanitize the generated HTML before displaying it
+            // innerHTML is used to set or return the HTML content of an element
+            itineraryOutput.innerHTML = DOMPurify.sanitize(
+                formattedItinerary,
+                { USE_PROFILES: { html: true } }
+);
+
+            // Show the travel plan section
+            planResult.hidden = false;
 
         }
         catch (error) {
-            // display any error that occurs during the process
-            result.textContent = "Error connecting to the server.";
 
-        }
+            // Hide any previous itinerary
+            planResult.hidden = true;
+
+            // Display the error message
+            errorMessage.textContent =
+            "Error connecting to the server. Please try again.";
+
+            // Display technical error in browser console
+            console.error(error);
+            }
     });
 
     </script>

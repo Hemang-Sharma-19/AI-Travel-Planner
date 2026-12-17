@@ -117,7 +117,15 @@ def create_plan():
         response = client.models.generate_content(
             model=MODEL,
             contents=prompt
-        )
+            # Track Gemini token usage
+            #we will keep a track of how many tokens were used in the request and response
+            usage = response.usage_metadata
+
+            if usage:
+                print("Input tokens:", usage.prompt_token_count)
+                print("Output tokens:", usage.candidates_token_count)
+                print("Total tokens:", usage.total_token_count)
+                    )
 
         # Retrieve the AI-generated itinerary
         itinerary = response.text
