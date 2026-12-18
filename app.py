@@ -3,6 +3,7 @@ import os
 from flask import Flask, jsonify, request, render_template
 from dotenv import load_dotenv
 from google import genai
+from datetime import date
 
 # Load environment variables from .env
 load_dotenv()
@@ -72,6 +73,32 @@ def create_plan():
             "missing_fields": missing_fields,
 
         }),400 #http status code for bad request
+    # Validate travel dates
+    try:
+
+        # Convert date strings into Python date objects
+        start_date = date.fromisoformat(data.get("start_date"))
+        end_date = date.fromisoformat(data.get("end_date"))
+
+        # Check whether the start date is in the past
+        if start_date < date.today():
+            return jsonify({
+                "status": "Error",
+                "message": "Start date cannot be in the past."
+            }), 400
+
+        # Check whether the end date is before the start date
+        if end_date < start_date:
+            return jsonify({
+                "status": "Error",
+                "message": "End date cannot be before start date."
+            }), 400
+
+    except (ValueError, TypeError):
+        return jsonify({
+            "status": "Error",
+            "message": "Invalid date format. Please select valid dates."
+        }), 400
 
     try:
         budget = float(data.get("budget"))#conver budget to numebrs
@@ -117,15 +144,17 @@ def create_plan():
         response = client.models.generate_content(
             model=MODEL,
             contents=prompt
+        )
             # Track Gemini token usage
             #we will keep a track of how many tokens were used in the request and response
-            usage = response.usage_metadata
+        usage = response.usage_metadata
 
-            if usage:
-                print("Input tokens:", usage.prompt_token_count)
-                print("Output tokens:", usage.candidates_token_count)
-                print("Total tokens:", usage.total_token_count)
-                    )
+        if usage:
+            print("Input tokens:", usage.prompt_token_count)
+            print("Output tokens:", usage.candidates_token_count)
+            print("Total tokens:", usage.total_token_count)
+        else:
+            print("Token usage information not available.")
 
         # Retrieve the AI-generated itinerary
         itinerary = response.text
