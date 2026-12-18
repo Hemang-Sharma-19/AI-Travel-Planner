@@ -1,4 +1,5 @@
 import os
+import json #it is for converting gemini response to json format
 
 from flask import Flask, jsonify, request, render_template
 from dotenv import load_dotenv
@@ -20,6 +21,107 @@ client = genai.Client(api_key=api_key)
 
 # Select the model that worked in our test
 MODEL = "gemini-3.5-flash-lite"
+
+
+# Define the structure of our AI-generated travel itinerary
+# We have created the json scheama,blueprint for Ai responses
+ITINERARY_SCHEMA = {
+    "type": "object",
+
+    "properties": {
+
+        "overview": {
+            "type": "string",
+            "description": "A short overview of the complete trip."
+        },
+
+        "days": {
+            "type": "array",
+            "items": {
+                "type": "object",
+
+                "properties": {
+
+                    "day_number": {
+                        "type": "integer"
+                    },
+
+                    "title": {
+                        "type": "string"
+                    },
+
+                    "date": {
+                        "type": "string"
+                    },
+
+                    "morning": {
+                        "type": "array",
+                        "items": {"type": "string"}
+                    },
+
+                    "afternoon": {
+                        "type": "array",
+                        "items": {"type": "string"}
+                    },
+
+                    "evening": {
+                        "type": "array",
+                        "items": {"type": "string"}
+                    },
+
+                    "estimated_cost_inr": {
+                        "type": "number"
+                    }
+                },
+
+                "required": [
+                    "day_number",
+                    "title",
+                    "date",
+                    "morning",
+                    "afternoon",
+                    "evening",
+                    "estimated_cost_inr"
+                ]
+            }
+        },
+
+        "budget_breakdown": {
+            "type": "object",
+
+            "properties": {
+                "accommodation_inr": {"type": "number"},
+                "food_inr": {"type": "number"},
+                "transport_inr": {"type": "number"},
+                "activities_inr": {"type": "number"},
+                "miscellaneous_inr": {"type": "number"},
+                "total_estimated_inr": {"type": "number"}
+            },
+
+            "required": [
+                "accommodation_inr",
+                "food_inr",
+                "transport_inr",
+                "activities_inr",
+                "miscellaneous_inr",
+                "total_estimated_inr"
+            ]
+        },
+
+        "notes": {
+            "type": "array",
+            "items": {"type": "string"}
+        }
+    },
+
+    "required": [
+        "overview",
+        "days",
+        "budget_breakdown",
+        "notes"
+    ]
+}
+
 
 #create a flask application
 
@@ -141,9 +243,15 @@ def create_plan():
     try:
 
         # Send the prompt to Gemini
+        #and request structured json output
         response = client.models.generate_content(
             model=MODEL,
-            contents=prompt
+            contents=prompt,
+            #tells gemini to generate a structured json output
+            config={
+                "response_mime_type": "application/json",
+                "response_json_schema": ITINERARY_SCHEMA
+            }
         )
             # Track Gemini token usage
             #we will keep a track of how many tokens were used in the request and response
@@ -156,14 +264,22 @@ def create_plan():
         else:
             print("Token usage information not available.")
 
-        # Retrieve the AI-generated itinerary
-        itinerary = response.text
-
-        # Check whether Gemini returned a response
-        if not itinerary:
+            # Check whether Gemini returned a response
+        if not response.text:
             return jsonify({
                 "status": "Error",
-                "message": "Gemini did not generate an itinerary."
+                "message": "Gemini returned an empty response."
+                }), 502
+
+            # Convert Gemini's JSON response into a Python dictionary
+        try:
+
+            itinerary = json.loads(response.text)
+
+        except json.JSONDecodeError:
+            return jsonify({
+                "status": "Error",
+                "message": "Gemini returned invalid JSON."
             }), 502
 
         # Return the generated itinerary to the frontend
