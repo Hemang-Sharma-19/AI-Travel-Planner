@@ -269,3 +269,69 @@ pre {
     border-top: 1px solid #d4dce8;
     margin: 20px 0;
 }
+/* Individual day cards */
+.day-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 204, 92, 0.3);
+    border-radius: 14px;
+    padding: 22px;
+    margin: 20px 0;
+}
+
+/* Day heading */
+.day-card h3 {
+    color: #ffcc5c;
+    margin-bottom: 18px;
+}
+
+/* Morning, afternoon and evening */
+.day-card h4 {
+    color: #f1d48a;
+    margin-top: 18px;
+    margin-bottom: 8px;
+}
+
+.day-card ul {
+    padding-left: 22px;
+}
+
+.day-card li {
+    margin-bottom: 8px;
+    line-height: 1.6;
+}
+
+/* Daily estimated cost */
+.day-card p {
+    color: #ffcc5c;
+    font-weight: bold;
+    margin-top: 18px;
+}
+
+/* Budget breakdown grid */
+.budget-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(180px, 1fr)
+    );
+    gap: 14px;
+    margin: 18px 0;
+}
+
+.budget-grid p {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 204, 92, 0.25);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 0;
+    text-transform: capitalize;
+}
+
+/* Important notes */
+#itinerary > ul {
+    padding-left: 22px;
+}
+
+#itinerary > ul li {
+    margin-bottom: 8px;
+}

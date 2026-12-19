@@ -70,14 +70,6 @@
 <p id="errorMessage" role="alert"></p>
 
 
-    <!-- Markdown parser -->
-     <!-- converts the markdown to HTML -->
-<script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
-
-<!-- HTML sanitizer for security -->
-<!--remove unsafe HTML content-->
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
-
     <script>
 
     // Select the HTML form and result area 
@@ -89,6 +81,106 @@
     const errorMessage = document.getElementById("errorMessage");
 
 
+// Function to display the structured AI-generated itinerary
+        function renderItinerary(itinerary) {
+
+            // Clear the previous itinerary
+            itineraryOutput.replaceChildren();
+
+            // Display overview
+            const overview = document.createElement("p");
+            overview.textContent = itinerary.overview;
+            itineraryOutput.appendChild(overview);
+
+            // Display each day's itinerary
+            itinerary.days.forEach(day => {
+
+                const card = document.createElement("div");
+                card.className = "day-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent =
+                    `Day ${day.day_number}: ${day.title} (${day.date})`;
+
+                card.appendChild(heading);
+
+                // Function to display activities
+                function addActivities(title, activities) {
+
+                    if (!activities || activities.length === 0) return;
+
+                    const subheading = document.createElement("h4");
+                    subheading.textContent = title;
+                    card.appendChild(subheading);
+
+                    const list = document.createElement("ul");
+
+                    activities.forEach(activity => {
+                        const item = document.createElement("li");
+                        item.textContent = activity;
+                        list.appendChild(item);
+                    });
+
+                    card.appendChild(list);
+                }
+
+                addActivities("Morning", day.morning);
+                addActivities("Afternoon", day.afternoon);
+                addActivities("Evening", day.evening);
+
+                // Display estimated daily cost
+                const cost = document.createElement("p");
+
+                cost.textContent =
+                    `Estimated cost: ₹${Number(day.estimated_cost_inr).toLocaleString("en-IN")}`;
+
+                card.appendChild(cost);
+
+                itineraryOutput.appendChild(card);
+            });
+
+            // Display budget breakdown
+            const budgetHeading = document.createElement("h3");
+            budgetHeading.textContent = "Budget Breakdown";
+            itineraryOutput.appendChild(budgetHeading);
+
+            const budgetGrid = document.createElement("div");
+            budgetGrid.className = "budget-grid";
+
+            Object.entries(itinerary.budget_breakdown).forEach(([key, value]) => {
+
+                const item = document.createElement("p");
+
+                const label = key
+                    .replace("_inr", "")
+                    .replaceAll("_", " ");
+
+                item.textContent =
+                    `${label}: ₹${Number(value).toLocaleString("en-IN")}`;
+
+                budgetGrid.appendChild(item);
+            });
+
+            itineraryOutput.appendChild(budgetGrid);
+
+            // Display important notes
+            if (itinerary.notes && itinerary.notes.length > 0) {
+
+                const notesHeading = document.createElement("h3");
+                notesHeading.textContent = "Important Notes";
+                itineraryOutput.appendChild(notesHeading);
+
+                const notesList = document.createElement("ul");
+
+                itinerary.notes.forEach(note => {
+                    const item = document.createElement("li");
+                    item.textContent = note;
+                    notesList.appendChild(item);
+                });
+
+                itineraryOutput.appendChild(notesList);
+            }
+        }
     //here it waites till the user submits the form 
     //listener waits for the event
     form.addEventListener("submit", async function(event) {
@@ -148,16 +240,10 @@
                 "\nEnd Date: " + data.trip.end_date +
                 "\nBudget: ₹" + data.trip.budget;
 
-            // Display the AI-generated itinerary
-            // Convert Gemini Markdown into HTML
-            const formattedItinerary = marked.parse(data.itinerary);
+            
+            // Display the structured AI-generated itinerary
+            renderItinerary(data.itinerary);
 
-            // Sanitize the generated HTML before displaying it
-            // innerHTML is used to set or return the HTML content of an element
-            itineraryOutput.innerHTML = DOMPurify.sanitize(
-                formattedItinerary,
-                { USE_PROFILES: { html: true } }
-);
 
             // Show the travel plan section
             planResult.hidden = false;
