@@ -23,8 +23,8 @@ client = genai.Client(api_key=api_key)
 MODEL = "gemini-3.5-flash-lite"
 
 
-# Define the structure of our AI-generated travel itinerary
-# We have created the json scheama,blueprint for Ai responses
+    # Define the structure of our AI-generated travel itinerary
+    # We have created the json scheama,blueprint for Ai responses
 ITINERARY_SCHEMA = {
     "type": "object",
 
@@ -45,7 +45,6 @@ ITINERARY_SCHEMA = {
                     "day_number": {
                         "type": "integer"
                     },
-
                     "title": {
                         "type": "string"
                     },
@@ -62,52 +61,83 @@ ITINERARY_SCHEMA = {
                     "afternoon": {
                         "type": "array",
                         "items": {"type": "string"}
-                    },
+                        },
 
                     "evening": {
                         "type": "array",
                         "items": {"type": "string"}
-                    },
+                        },
 
                     "estimated_cost_inr": {
                         "type": "number"
-                    }
-                },
+                        }
+                    },
 
-                "required": [
-                    "day_number",
-                    "title",
-                    "date",
-                    "morning",
-                    "afternoon",
-                    "evening",
-                    "estimated_cost_inr"
-                ]
+                    "required": [
+                        "day_number",
+                        "title",
+                        "date",
+                        "morning",
+                        "afternoon",
+                        "evening",
+                        "estimated_cost_inr"
+                    ]
+                }
+            },
+
+    "budget_breakdown": {
+        "type": "object",
+
+        "properties": {
+            "accommodation_inr": {
+                "type": "number"
+            },
+
+            "food_and_dining_inr": {
+                "type": "number"
+            },
+
+            "intercity_transport_inr": {
+                "type": "number"
+            },
+
+            "local_transport_inr": {
+                "type": "number"
+            },
+
+            "activities_and_experiences_inr": {
+                "type": "number"
+            },
+
+            "shopping_inr": {
+                "type": "number"
+            },
+
+            "miscellaneous_inr": {
+                "type": "number"
+            },
+
+            "emergency_buffer_inr": {
+                "type": "number"
+            },
+
+            "total_estimated_inr": {
+                "type": "number"
             }
         },
 
-        "budget_breakdown": {
-            "type": "object",
-
-            "properties": {
-                "accommodation_inr": {"type": "number"},
-                "food_inr": {"type": "number"},
-                "transport_inr": {"type": "number"},
-                "activities_inr": {"type": "number"},
-                "miscellaneous_inr": {"type": "number"},
-                "total_estimated_inr": {"type": "number"}
-            },
-
-            "required": [
-                "accommodation_inr",
-                "food_inr",
-                "transport_inr",
-                "activities_inr",
-                "miscellaneous_inr",
-                "total_estimated_inr"
-            ]
-        },
-
+        "required": [
+            "accommodation_inr",
+            "food_and_dining_inr",
+            "intercity_transport_inr",
+            "local_transport_inr",
+            "activities_and_experiences_inr",
+            "shopping_inr",
+            "miscellaneous_inr",
+            "emergency_buffer_inr",
+            "total_estimated_inr"
+        ]
+    },
         "notes": {
             "type": "array",
             "items": {"type": "string"}
@@ -161,20 +191,74 @@ def create_plan():
         "destination",
         "start_date",
         "end_date",
-        "budget"
+        "budget",
+        "traveller_type",
+        "travel_pace",
+        "accommodation",
+        "transport_preference",
+        "food_preference"
     ]
-    #now check which fields are missing or empty
+    #w check which fields are missing or empty
 
     missing_fields = [field for field in required_fields 
                       if data.get(field) in (None,"")]
+
+    if missing_fields:
+         return jsonify({
+            "status": "Error",
+            "missing_fields": missing_fields,
+        }), 400
     
     #if any required fields are missing or empty, return an error response
-    if missing_fields:
-        return jsonify({
-            "status":"Error",
-            "missing_fields": missing_fields,
+    # Validate traveller preferences
+    allowed_preferences = {
+        "traveller_type": ["solo", "couple", "family", "friends"],
+        "travel_pace": ["relaxed", "balanced", "packed"],
+        "accommodation": ["budget", "standard", "luxury"],
+        "transport_preference": ["public", "private", "rental", "mixed"],
+        "food_preference": ["vegetarian", "non_vegetarian", "no_preference"]
+}
 
-        }),400 #http status code for bad request
+    # Check whether each preference contains an allowed value
+    for field, allowed_values in allowed_preferences.items():
+
+        if data.get(field) not in allowed_values:
+            return jsonify({
+                "status": "Error",
+                "message": f"Invalid preference: {field}"
+            }), 400
+
+
+    # Validate activity preferences
+    allowed_activities = [
+        "history_culture",
+        "adventure",
+        "nature",
+        "food",
+        "shopping",
+        "nightlife",
+        "relaxation"
+    ]
+
+    activities = data.get("activities", [])
+
+    if not isinstance(activities, list):
+        return jsonify({
+            "status": "Error",
+            "message": "Activities must be provided as a list."
+        }), 400
+
+    if any(activity not in allowed_activities for activity in activities):
+        return jsonify({
+            "status": "Error",
+            "message": "Invalid activity preference."
+        }), 400
+
+    # Remove duplicate activity selections
+    activities = list(dict.fromkeys(activities))
+
+
+
     # Validate travel dates
     try:
 
@@ -216,30 +300,89 @@ def create_plan():
 
     
     # Create a prompt using the user's travel details
+    # Convert selected activity codes into readable names
+    activity_labels = {
+        "history_culture": "History and Culture",
+        "adventure": "Adventure",
+        "nature": "Nature and Wildlife",
+        "food": "Food Experiences",
+        "shopping": "Shopping",
+        "nightlife": "Nightlife",
+        "relaxation": "Relaxation"
+    }
+
+    selected_activities = [
+        activity_labels[activity] for activity in activities
+    ]
+
+    activities_text = (
+        ", ".join(selected_activities)
+        if selected_activities
+        else "No specific preferences; suggest a balanced mix."
+    )
+
+
+    # Create a personalised Gemini prompt
     prompt = f"""
-    You are an experienced travel planner.
+    You are an experienced and thoughtful travel planner.
 
-    Create a personalised travel itinerary using these details:
+    Create a personalised travel itinerary using the following details.
 
+    TRIP DETAILS:
     Destination: {data.get("destination")}
     Start Date: {data.get("start_date")}
     End Date: {data.get("end_date")}
     Total Budget: INR {budget}
 
-    Instructions:
+    TRAVELLER PREFERENCES:
+    Traveller Type: {data.get("traveller_type")}
+    Travel Pace: {data.get("travel_pace")}
+    Accommodation Preference: {data.get("accommodation")}
+    Transport Preference: {data.get("transport_preference")}
+    Food Preference: {data.get("food_preference")}
+
+    ACTIVITY INTERESTS:
+    {activities_text}
+
+    PERSONALISATION INSTRUCTIONS:
+
+    1. Adapt recommendations to the traveller type.
+    2. Follow the selected travel pace:
+    - Relaxed: fewer activities with sufficient rest.
+    - Balanced: a moderate number of activities.
+    - Packed: more activities while keeping the schedule practical.
+    3. Suggest accommodation options matching the preferred category.
+    4. Recommend transport according to the selected preference.
+    5. Respect the user's food preference when suggesting restaurants and meals.
+    6. Prioritise the selected activity interests.
+    7. If no activities are selected, suggest a balanced variety of experiences.
+
+    ITINERARY INSTRUCTIONS:
+
     1. Create a day-wise travel itinerary.
-    2. Suggest popular places to visit.
-    3. Include morning, afternoon and evening activities.
-    4. Suggest local food and experiences.
-    5. Provide an estimated budget breakdown.
-    6. Try to keep the complete trip within the user's budget.
-    7. Make the itinerary practical and easy to follow.
-    8. Do not claim that prices, opening hours or availability
-       are verified in real time. Clearly label estimates.
+    2. Include morning, afternoon and evening activities.
+    3. Suggest relevant attractions, local food and experiences.
+    4. Include estimated daily costs.
+    5. Provide a detailed budget breakdown covering:
+   - Accommodation
+   - Food and dining
+   - Intercity transport
+   - Local transport
+   - Activities and experiences
+   - Shopping
+   - Miscellaneous expenses
+   - Emergency buffer
+   - Total estimated cost
 
-    Present the result with clear headings for each day.
+    6. Ensure the total estimated cost equals the sum of all budget categories.
+    7. Try to keep the trip within the user's total budget.
+    8. Make the schedule practical and easy to follow.
+    9. Clearly label costs as estimates. Do not claim that prices,
+    opening hours or availability are verified in real time.
+
+    Return the result according to the provided JSON schema.
+    Do not include Markdown formatting outside the JSON structure.
     """
-
     try:
 
         # Send the prompt to Gemini

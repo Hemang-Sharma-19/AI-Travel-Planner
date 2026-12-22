@@ -335,3 +335,60 @@ pre {
 #itinerary > ul li {
     margin-bottom: 8px;
 }
+/* Travel preference dropdowns */
+select {
+    display: block;
+    width: 100%;
+    padding: 13px 14px;
+    margin-bottom: 25px;
+
+    background-color: white;
+    color: #243247;
+
+    border: 1px solid #d4d9e2;
+    border-radius: 8px;
+
+    font-size: 16px;
+}
+
+/* Dropdown focus effect */
+select:focus {
+    outline: none;
+    border: 2px solid #183b70;
+    box-shadow: 0 0 7px rgba(24, 59, 112, 0.3);
+}
+
+/* Activity checkbox layout */
+.activity-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+/* Individual activity options */
+.activity-options label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin: 0;
+    padding: 10px 12px;
+
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* Checkbox sizing */
+.activity-options input[type="checkbox"] {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #183b70;
+}

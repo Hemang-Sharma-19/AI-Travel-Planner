@@ -39,8 +39,62 @@
     <label>Budget:</label>
     <input type="number" id="budget" min="1" required>
 
-    
-    <button type="submit">Create Travel Plan</button>
+    <!-- Traveller Type -->
+    <label>Who is travelling?</label>
+    <select id="traveller_type" required>
+        <option value="solo">Solo</option>
+        <option value="couple">Couple</option>
+        <option value="family">Family</option>
+        <option value="friends">Friends</option>
+    </select>
+
+    <!-- Travel Pace -->
+    <label>Preferred Travel Pace:</label>
+    <select id="travel_pace" required>
+        <option value="relaxed">Relaxed</option>
+        <option value="balanced" selected>Balanced</option>
+        <option value="packed">Packed</option>
+    </select>
+
+    <!-- Accommodation -->
+    <label>Accommodation Preference:</label>
+    <select id="accommodation" required>
+        <option value="budget">Budget</option>
+        <option value="standard" selected>Standard</option>
+        <option value="luxury">Luxury</option>
+    </select>
+
+    <!-- Transport -->
+    <label>Preferred Transport:</label>
+    <select id="transport_preference" required>
+        <option value="public">Public Transport</option>
+        <option value="private">Private Cab</option>
+        <option value="rental">Rental Vehicle</option>
+        <option value="mixed" selected>Mixed</option>
+    </select>
+
+    <!-- Food -->
+    <label>Food Preference:</label>
+    <select id="food_preference" required>
+        <option value="vegetarian">Vegetarian</option>
+        <option value="non_vegetarian">Non-Vegetarian</option>
+        <option value="no_preference" selected>No Preference</option>
+    </select>
+
+    <!-- Activities -->
+    <label>Activities You Enjoy:</label>
+
+    <div class="activity-options">
+        <label><input type="checkbox" name="activities" value="history_culture"> History & Culture</label>
+        <label><input type="checkbox" name="activities" value="adventure"> Adventure</label>
+        <label><input type="checkbox" name="activities" value="nature"> Nature & Wildlife</label>
+        <label><input type="checkbox" name="activities" value="food"> Food Experiences</label>
+        <label><input type="checkbox" name="activities" value="shopping"> Shopping</label>
+        <label><input type="checkbox" name="activities" value="nightlife"> Nightlife</label>
+        <label><input type="checkbox" name="activities" value="relaxation"> Relaxation</label>
+    </div>
+
+<button type="submit">Create Travel Plan</button>
 
 </form>
 
@@ -82,7 +136,7 @@
 
 
 // Function to display the structured AI-generated itinerary
-        function renderItinerary(itinerary) {
+        function renderItinerary(itinerary,userbudget) {
 
             // Clear the previous itinerary
             itineraryOutput.replaceChildren();
@@ -162,6 +216,29 @@
             });
 
             itineraryOutput.appendChild(budgetGrid);
+            // Compare estimated trip cost with user's budget
+            const totalCost = Number(
+                itinerary.budget_breakdown.total_estimated_inr
+            );
+
+            const budgetStatus = document.createElement("p");
+
+            if (totalCost <= Number(userBudget)) {
+
+                const remaining = Number(userBudget) - totalCost;
+
+                budgetStatus.textContent =
+                    `Within budget! Remaining amount: ₹${remaining.toLocaleString("en-IN")}`;
+
+            } else {
+
+                const extra = totalCost - Number(userBudget);
+
+                budgetStatus.textContent =
+                    `Budget exceeded by ₹${extra.toLocaleString("en-IN")}`;
+            }
+
+            itineraryOutput.appendChild(budgetStatus);
 
             // Display important notes
             if (itinerary.notes && itinerary.notes.length > 0) {
@@ -190,13 +267,30 @@
 
         // collect the travel detailes entered by the user 
          // creating a javascript object containing the all 4 travele details
-        const tripData = {
-            destination: document.getElementById("destination").value,
-            start_date: document.getElementById("start_date").value,
-            end_date: document.getElementById("end_date").value,
-            budget: Number(document.getElementById("budget").value)
-        };
+        // Collect all travel details and preferences
+        // Collect all travel details and preferences
+// Collect all travel details and preferences
+    const tripData = {
 
+        // Basic trip details
+        destination: document.getElementById("destination").value,
+        start_date: document.getElementById("start_date").value,
+        end_date: document.getElementById("end_date").value,
+        budget: Number(document.getElementById("budget").value),
+
+        // Traveller preferences
+        traveller_type: document.getElementById("traveller_type").value,
+        travel_pace: document.getElementById("travel_pace").value,
+        accommodation: document.getElementById("accommodation").value,
+        transport_preference: document.getElementById("transport_preference").value,
+        food_preference: document.getElementById("food_preference").value,
+
+        // Collect selected activities
+        activities: Array.from(
+            document.querySelectorAll('input[name="activities"]:checked')
+        ).map(checkbox => checkbox.value)
+
+    };
         try{
 
             // send the travel data to the flask backend 
@@ -242,7 +336,7 @@
 
             
             // Display the structured AI-generated itinerary
-            renderItinerary(data.itinerary);
+            renderItinerary(data.itinerary,data.trip.budget);
 
 
             // Show the travel plan section
