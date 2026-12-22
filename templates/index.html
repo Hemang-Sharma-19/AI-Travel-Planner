@@ -94,7 +94,13 @@
         <label><input type="checkbox" name="activities" value="relaxation"> Relaxation</label>
     </div>
 
-<button type="submit">Create Travel Plan</button>
+<button type="submit" id="submitButton">
+    Create Travel Plan
+</button>
+
+<p id="loadingMessage" class="loading-message" hidden>
+    Generating your personalised travel itinerary...
+</p>
 
 </form>
 
@@ -133,10 +139,11 @@
     const tripSummary = document.getElementById("tripSummary");
     const itineraryOutput = document.getElementById("itinerary");
     const errorMessage = document.getElementById("errorMessage");
-
+    const submitButton = document.getElementById("submitButton");
+    const loadingMessage = document.getElementById("loadingMessage");
 
 // Function to display the structured AI-generated itinerary
-        function renderItinerary(itinerary,userbudget) {
+        function renderItinerary(itinerary,userBudget) {
 
             // Clear the previous itinerary
             itineraryOutput.replaceChildren();
@@ -264,6 +271,17 @@
 
         // Prevent the webpage from refreshing 
         event.preventDefault();
+        // Prevent duplicate submissions
+        submitButton.disabled = true;
+
+        // Change button text
+        submitButton.textContent = "Generating...";
+
+        // Show loading message
+        loadingMessage.hidden = false;
+
+        // Clear previous errors
+errorMessage.textContent = "";
 
         // collect the travel detailes entered by the user 
          // creating a javascript object containing the all 4 travele details
@@ -336,7 +354,7 @@
 
             
             // Display the structured AI-generated itinerary
-            renderItinerary(data.itinerary,data.trip.budget);
+            renderItinerary(data.itinerary,data.trip.Budget);
 
 
             // Show the travel plan section
@@ -355,6 +373,17 @@
             // Display technical error in browser console
             console.error(error);
             }
+            finally {
+
+    // Enable the submit button again
+    submitButton.disabled = false;
+
+    // Restore original button text
+    submitButton.textContent = "Create Travel Plan";
+
+    // Hide loading message
+    loadingMessage.hidden = true;
+}
     });
 
     </script>

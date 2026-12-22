@@ -392,3 +392,19 @@ select:focus {
     flex-shrink: 0;
     accent-color: #183b70;
 }
+/* Loading message */
+.loading-message {
+    color: #183b70;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    margin: 18px 0 0;
+}
+
+/* Disabled submit button */
+button:disabled {
+    background-color: #64748b;
+    cursor: not-allowed;
+    opacity: 0.8;
+    transform: none;
+}

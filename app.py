@@ -4,6 +4,7 @@ import json #it is for converting gemini response to json format
 from flask import Flask, jsonify, request, render_template
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 from datetime import date
 
 # Load environment variables from .env
@@ -17,8 +18,20 @@ if not api_key:
     raise ValueError("Gemini API key not found!")
 
 # Create Gemini client
-client = genai.Client(api_key=api_key)
-
+# Create Gemini client with retry configuration
+client = genai.Client(
+    api_key=api_key,
+    http_options=types.HttpOptions(
+        retry_options=types.HttpRetryOptions(
+            initial_delay=1.0,
+            attempts=3,
+            exp_base=2,
+            max_delay=8.0,
+            jitter=1.0,
+            http_status_codes=[408, 429, 500, 502, 503, 504, 529]
+        )
+    )
+)
 # Select the model that worked in our test
 MODEL = "gemini-3.5-flash-lite"
 
