@@ -6,6 +6,7 @@ from flask import Flask, jsonify, request, render_template
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from google.genai import errors
 from datetime import date
 
 # Load environment variables from .env
@@ -570,17 +571,53 @@ def create_plan():
 
         }), 200
 
+    # Handle Gemini API errors
+    except errors.APIError as error:
+
+        status_code = error.code
+
+        # Log safe technical information
+        print("Gemini API error status:", status_code)
+
+        if status_code == 503:
+            return jsonify({
+                "status": "Error",
+                "message": "Gemini is temporarily overloaded. Please try again shortly."
+            }), 503
+
+        elif status_code == 429:
+            return jsonify({
+                "status": "Error",
+                "message": "Gemini request limit reached. Please try again later."
+            }), 429
+
+        elif status_code in (401, 403):
+            return jsonify({
+                "status": "Error",
+                "message": "API configuration error. Please contact the administrator."
+            }), 500
+
+        elif isinstance(status_code, int) and status_code >= 500:
+            return jsonify({
+                "status": "Error",
+                "message": "Gemini service is temporarily unavailable."
+            }), 503
+
+        else:
+            return jsonify({
+                "status": "Error",
+                "message": "Unable to generate the itinerary. Please try again."
+            }), 502
+
+    # Handle unexpected application errors
     except Exception as error:
 
-        # Display the error in the Flask terminal
-        print("Gemini API error:", error)
+        print("Unexpected application error:", type(error).__name__)
 
         return jsonify({
             "status": "Error",
-            "message": "Unable to generate the travel itinerary."
-        }), 502
-
-        
+            "message": "An unexpected error occurred. Please try again."
+        }), 500
 
 
 
