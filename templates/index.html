@@ -326,7 +326,16 @@ errorMessage.textContent = "";
 
             });
             // Read the response from Flask
-            const data = await response.json();
+            // Safely read the Flask response
+            let data;
+
+            try {
+                data = await response.json();
+            } catch (error) {
+                throw new Error(
+                    "The server returned an invalid response. Please try again."
+                );
+            }
 
             // Check whether the request was successful
             if (!response.ok) {
@@ -361,17 +370,20 @@ errorMessage.textContent = "";
             planResult.hidden = false;
 
         }
-        catch (error) {
+            catch (error) {
 
-            // Hide any previous itinerary
-            planResult.hidden = true;
+                planResult.hidden = true;
 
-            // Display the error message
-            errorMessage.textContent =
-            "Error connecting to the server. Please try again.";
+                // Display a user-friendly error
+                if (error instanceof TypeError) {
+                    errorMessage.textContent =
+                        "Unable to connect to the server. Check your internet connection.";
+                } else {
+                    errorMessage.textContent =
+                        error.message || "Something went wrong. Please try again.";
+                }
 
-            // Display technical error in browser console
-            console.error(error);
+                console.error("Application error:", error);
             }
             finally {
 

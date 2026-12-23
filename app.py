@@ -1,5 +1,6 @@
 import os
 import json #it is for converting gemini response to json format
+import math
 
 from flask import Flask, jsonify, request, render_template
 from dotenv import load_dotenv
@@ -165,7 +166,109 @@ ITINERARY_SCHEMA = {
     ]
 }
 
+# Budget categories that Gemini must return
+BUDGET_FIELDS = [
+    "accommodation_inr",
+    "food_and_dining_inr",
+    "intercity_transport_inr",
+    "local_transport_inr",
+    "activities_and_experiences_inr",
+    "shopping_inr",
+    "miscellaneous_inr",
+    "emergency_buffer_inr"
+]
 
+
+# Validate Gemini's generated itinerary
+def validate_itinerary(itinerary):
+
+    # Check whether response is a dictionary
+    if not isinstance(itinerary, dict):
+        return "Response must be a JSON object."
+
+    # Validate overview
+    if not isinstance(itinerary.get("overview"), str) or not itinerary["overview"].strip():
+        return "Missing or invalid overview."
+
+    # Validate days
+    days = itinerary.get("days")
+
+    if not isinstance(days, list) or not days:
+        return "Invalid or empty days list."
+
+    for day in days:
+
+        if not isinstance(day, dict):
+            return "Invalid day structure."
+
+        # Validate basic day details
+        if not isinstance(day.get("day_number"), int) or isinstance(day.get("day_number"), bool):
+            return "Invalid day number."
+
+        for field in ["title", "date"]:
+            if not isinstance(day.get(field), str) or not day[field].strip():
+                return f"Invalid day field: {field}"
+
+        # Validate activities
+        for period in ["morning", "afternoon", "evening"]:
+
+            activities = day.get(period)
+
+            if not isinstance(activities, list):
+                return f"Invalid activity list: {period}"
+
+            if not all(isinstance(activity, str) for activity in activities):
+                return f"Invalid activity in {period}."
+
+        # Validate daily estimated cost
+        cost = day.get("estimated_cost_inr")
+
+        if (
+            isinstance(cost, bool)
+            or not isinstance(cost, (int, float))
+            or not math.isfinite(cost)
+            or cost < 0
+        ):
+            return "Invalid daily estimated cost."
+
+    # Validate budget breakdown
+    budget = itinerary.get("budget_breakdown")
+
+    if not isinstance(budget, dict):
+        return "Invalid budget breakdown."
+
+    all_budget_fields = BUDGET_FIELDS + ["total_estimated_inr"]
+
+    for field in all_budget_fields:
+
+        value = budget.get(field)
+
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            or value < 0
+        ):
+            return f"Invalid budget value: {field}"
+
+    # Check whether the total matches the category sum
+    category_total = sum(budget[field] for field in BUDGET_FIELDS)
+
+    if not math.isclose(
+        category_total,
+        budget["total_estimated_inr"],
+        rel_tol=0.01,
+        abs_tol=1.0
+    ):
+        return "Budget total does not match the category sum."
+
+    # Validate notes
+    notes = itinerary.get("notes")
+
+    if not isinstance(notes, list) or not all(isinstance(note, str) for note in notes):
+        return "Invalid notes."
+
+    return None
 #create a flask application
 
 app = Flask(__name__)
@@ -438,6 +541,19 @@ def create_plan():
                 "message": "Gemini returned invalid JSON."
             }), 502
 
+        # Validate the generated itinerary
+        validation_error = validate_itinerary(itinerary)
+
+        if validation_error:
+
+            # Log the validation issue in the terminal
+            print("Gemini response validation failed:", validation_error)
+
+            # Return a safe error response to the frontend
+            return jsonify({
+                "status": "Error",
+                "message": "Gemini returned an incomplete or invalid itinerary. Please try again."
+            }), 502
         # Return the generated itinerary to the frontend
         return jsonify({
             "status": "Success",
