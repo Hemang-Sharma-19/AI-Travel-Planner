@@ -1,410 +1,1466 @@
+/* =============================
+   AI Travel Planner — Phase 8
+   Navy + Champagne Glass Theme
+   ============================= */
 
-/* Apply consistent sizing to all elements */
+
+/* Colour variables */
+:root {
+    --navy-950: #071426;
+    --navy-900: #0b1b31;
+    --navy-800: #142b49;
+    --navy-700: #1d3b60;
+
+    --gold-300: #f2d49a;
+    --gold-400: #e5bd75;
+    --gold-500: #c99545;
+
+    --ink: #203047;
+    --muted: #607087;
+    --line: #dce3ec;
+}
+
+
+/* Apply consistent sizing */
 * {
     box-sizing: border-box;
 }
 
-/* Main webpage background */
-body {
-    margin: 0;
-    min-height: 100vh;
-    padding: 30px 20px 50px;
-    font-family: Arial, sans-serif;
-    color: white;
 
-    background:
-        linear-gradient(rgba(8, 22, 42, 0.78),
-                        rgba(8, 22, 42, 0.86)),
-        linear-gradient(135deg, #101e35, #263b5a);
-
-    position: relative;
-    isolation: isolate;
+/* Respect hidden attribute */
+[hidden] {
+    display: none !important;
 }
 
-/* World map background image */
+
+html {
+    scroll-behavior: smooth;
+}
+
+
+/* Main webpage background */
+body {
+    position: relative;
+    isolation: isolate;
+
+    min-height: 100vh;
+
+    margin: 0;
+    padding: 34px 22px 60px;
+
+    overflow-x: hidden;
+
+    font-family: Arial, Helvetica, sans-serif;
+    color: #f7f9fc;
+
+    background:
+        radial-gradient(
+            circle at 16% 12%,
+            rgba(41, 75, 116, 0.34),
+            transparent 34%
+        ),
+        radial-gradient(
+            circle at 88% 78%,
+            rgba(40, 67, 102, 0.25),
+            transparent 36%
+        ),
+        linear-gradient(
+            135deg,
+            var(--navy-950),
+            #10233c 58%,
+            #09172a
+        );
+}
+
+
+/* World map background */
 body::before {
     content: "";
+
     position: fixed;
     inset: 0;
 
+    z-index: -2;
+
+    pointer-events: none;
+
     background-image: url("world-map.png");
-    background-position: center;
     background-repeat: no-repeat;
+    background-position: center;
     background-size: cover;
 
     filter: brightness(0) invert(1);
-    opacity: 0.13;
+
+    opacity: 0.14;
+}
+
+
+/* =============================
+   Decorative location pins
+   ============================= */
+
+.map-decoration {
+    position: fixed;
+    inset: 0;
 
     z-index: -1;
+
+    overflow: hidden;
     pointer-events: none;
 }
 
-/* Main heading */
-h1 {
-    text-align: center;
-    font-size: clamp(38px, 5vw, 58px);
-    font-weight: 800;
-    margin: 0 0 25px;
-    color: white;
+
+.map-pin {
+    position: absolute;
+
+    display: block;
+
+    width: 20px;
+    height: 24px;
+
+    transform: translate(-50%, -50%);
+
+    animation: pin-float 5.5s ease-in-out infinite;
 }
 
-/* Gold colour for AI Travel */
-h1 span {
-    color: #f8bd2f;
+
+.map-pin::before {
+    content: "";
+
+    position: absolute;
+
+    top: 1px;
+    left: 50%;
+
+    width: 16px;
+    height: 16px;
+
+    border: 1px solid rgba(255, 239, 205, 0.95);
+
+    border-radius: 50% 50% 50% 0%;
+
+    background: radial-gradient(
+        circle at 32% 26%,
+        #fff9e9 0 7%,
+        #f2d49a 22%,
+        #c99545 62%,
+        #80551f 100%
+    );
+
+    box-shadow:
+        0 5px 10px rgba(0, 0, 0, 0.42),
+        0 0 15px rgba(229, 189, 117, 0.62);
+
+    transform: translateX(-50%) rotate(-45deg);
 }
 
-/* Subtitle */
-p {
-    text-align: center;
-    font-size: 24px;
-    color: #e1e8f1;
-    margin-bottom: 28px;
+
+.map-pin::after {
+    content: "";
+
+    position: absolute;
+
+    top: 6px;
+    left: 50%;
+
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+
+    background: #fff9e9;
+
+    box-shadow: 0 0 7px rgba(255, 249, 233, 0.9);
+
+    transform: translateX(-50%);
 }
 
-/* Travel form card */
-form {
+
+.pin-label {
+    position: absolute;
+
+    top: 21px;
+    left: 13px;
+
+    color: rgba(246, 224, 185, 0.9);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    text-shadow: 0 2px 7px rgba(0, 0, 0, 0.8);
+}
+
+
+/* Capital locations */
+
+.pin-ottawa {
+    left: 19%;
+    top: 25%;
+    animation-delay: -1s;
+}
+
+.pin-washington {
+    left: 23%;
+    top: 39%;
+    animation-delay: -2.1s;
+}
+
+.pin-london {
+    left: 46%;
+    top: 27%;
+    animation-delay: -0.6s;
+}
+
+.pin-paris {
+    left: 49%;
+    top: 34%;
+    animation-delay: -3.2s;
+}
+
+.pin-new-delhi {
+    left: 67%;
+    top: 43%;
+    animation-delay: -1.8s;
+}
+
+.pin-tokyo {
+    left: 81%;
+    top: 36%;
+    animation-delay: -2.7s;
+}
+
+.pin-canberra {
+    left: 84%;
+    top: 76%;
+    animation-delay: -0.9s;
+}
+
+
+@keyframes pin-float {
+
+    0%, 100% {
+        margin-top: 0;
+    }
+
+    50% {
+        margin-top: -5px;
+    }
+
+}
+
+
+/* =============================
+   Main page layout
+   ============================= */
+
+.site-container {
+    position: relative;
+    z-index: 1;
+
     width: 100%;
-    max-width: 700px;
+    max-width: 1120px;
+
     margin: 0 auto;
-    padding: 40px 45px;
-
-    background: linear-gradient(135deg, #ffbd38, #ee9e00);
-
-    border-radius: 25px;
-
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
 }
 
-/* Input labels */
-label {
-    display: block;
-    margin-bottom: 9px;
+
+.page-header {
+    margin: 0 auto 28px;
+
+    text-align: center;
+}
+
+
+.page-eyebrow {
+    margin: 0 0 9px;
+
+    color: var(--gold-300);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+
+.page-header h1 {
+    margin: 0;
+
+    color: #f7f9fc;
+
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 800;
+
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+}
+
+
+.page-header h1 span {
+    color: var(--gold-400);
+}
+
+
+.page-subtitle {
+    margin: 12px 0 0;
+
+    color: #d7e0ec;
+
     font-size: 17px;
-    font-weight: bold;
-    color: #253044;
+    line-height: 1.5;
 }
 
-/* Input fields */
-input {
-    display: block;
+
+.main-content {
     width: 100%;
-    padding: 13px 14px;
-    margin-bottom: 25px;
+}
 
-    background-color: white;
-    color: #243247;
 
-    border: 1px solid #d4d9e2;
-    border-radius: 8px;
+/* =============================
+   Travel form
+   ============================= */
+
+.trip-form {
+    width: 100%;
+    max-width: 960px;
+
+    margin: 0 auto;
+
+    padding: clamp(24px, 3.2vw, 42px);
+
+    border: 1px solid rgba(242, 212, 154, 0.48);
+    border-radius: 24px;
+
+    background: linear-gradient(
+        135deg,
+        rgba(187, 139, 65, 0.25),
+        rgba(128, 91, 46, 0.18)
+    );
+
+    box-shadow:
+        0 24px 65px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+
+/* Two-column form layout */
+.form-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 19px 24px;
+}
+
+
+.form-field {
+    min-width: 0;
+}
+
+
+/* Labels */
+.form-field label,
+.form-section-label {
+    display: block;
+
+    margin: 0 0 8px;
+
+    color: #fff5df;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    letter-spacing: 0.01em;
+}
+
+
+/* Inputs and dropdowns */
+.form-field input,
+.form-field select {
+    display: block;
+
+    width: 100%;
+    min-height: 47px;
+
+    margin: 0;
+    padding: 12px 14px;
+
+    border: 1px solid rgba(221, 229, 239, 0.95);
+    border-radius: 10px;
+
+    outline: none;
+
+    background: rgba(255, 253, 248, 0.97);
+
+    color: var(--ink);
+
+    font-family: inherit;
+    font-size: 15px;
+
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        background 180ms ease;
+}
+
+
+.form-field input::placeholder {
+    color: #8994a3;
+}
+
+
+/* Input focus */
+.form-field input:focus,
+.form-field select:focus {
+    border-color: var(--gold-400);
+
+    background: #ffffff;
+
+    box-shadow: 0 0 0 3px rgba(242, 212, 154, 0.27);
+}
+
+
+/* =============================
+   Preferences section
+   ============================= */
+
+.preferences-section {
+    margin-top: 29px;
+    padding-top: 23px;
+
+    border-top: 1px solid rgba(255, 239, 205, 0.27);
+}
+
+
+.preferences-heading {
+    display: flex;
+
+    align-items: baseline;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 17px;
+}
+
+
+.preferences-heading h2 {
+    margin: 0;
+
+    color: #fff5df;
+
+    font-size: 18px;
+}
+
+
+.preferences-heading p {
+    margin: 0;
+
+    color: rgba(255, 245, 223, 0.76);
+
+    font-size: 12px;
+}
+
+
+/* Activity section */
+.activity-section {
+    margin-top: 24px;
+}
+
+
+.activity-options {
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+
+.activity-option {
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    min-height: 43px;
+
+    margin: 0;
+    padding: 10px 12px;
+
+    border: 1px solid rgba(255, 239, 205, 0.25);
+    border-radius: 10px;
+
+    background: rgba(255, 255, 255, 0.09);
+
+    color: #fff8e9;
+
+    font-size: 13px;
+    line-height: 1.35;
+
+    cursor: pointer;
+
+    transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+}
+
+
+.activity-option:hover {
+    border-color: rgba(242, 212, 154, 0.65);
+
+    background: rgba(255, 255, 255, 0.15);
+
+    transform: translateY(-1px);
+}
+
+
+.activity-option input[type="checkbox"] {
+    flex: 0 0 17px;
+
+    width: 17px;
+    height: 17px;
+
+    margin: 0;
+
+    accent-color: var(--gold-400);
+}
+
+
+/* =============================
+   Submit button
+   ============================= */
+
+.form-actions {
+    margin-top: 27px;
+}
+
+
+#submitButton {
+    display: block;
+
+    width: 100%;
+    min-height: 51px;
+
+    padding: 14px 20px;
+
+    border: 1px solid rgba(255, 239, 205, 0.4);
+    border-radius: 11px;
+
+    background: linear-gradient(
+        135deg,
+        #203d61,
+        #102846
+    );
+
+    color: #fff8e9;
 
     font-size: 16px;
+    font-weight: 700;
+
+    letter-spacing: 0.015em;
+
+    cursor: pointer;
+
+    box-shadow: 0 8px 20px rgba(3, 13, 26, 0.24);
+
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        background 180ms ease;
 }
 
-/* Input focus effect */
-input:focus {
-    outline: none;
-    border: 2px solid #183b70;
-    box-shadow: 0 0 7px rgba(24, 59, 112, 0.3);
+
+#submitButton:hover:not(:disabled) {
+    background: linear-gradient(
+        135deg,
+        #2b507b,
+        #173454
+    );
+
+    box-shadow: 0 11px 24px rgba(3, 13, 26, 0.32);
+
+    transform: translateY(-2px);
 }
 
-/* Submit button */
-button {
+
+#submitButton:focus-visible {
+    outline: 3px solid var(--gold-300);
+    outline-offset: 3px;
+}
+
+
+#submitButton:disabled {
+    cursor: not-allowed;
+
+    opacity: 0.7;
+
+    transform: none;
+}
+
+
+/* Loading message */
+.loading-message {
+    margin: 14px 0 0;
+
+    color: #fff5df;
+
+    font-size: 14px;
+    line-height: 1.5;
+
+    text-align: center;
+}
+
+
+/* =============================
+   NEW: Travel plan ready notice
+   ============================= */
+
+.ready-notice {
     width: 100%;
-    padding: 14px;
+    max-width: 960px;
 
-    background-color: #183b70;
-    color: white;
+    margin: 25px auto 20px;
+    padding: 20px 24px;
+
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 20px;
+
+    border: 1px solid rgba(242, 212, 154, 0.45);
+    border-radius: 14px;
+
+    background: rgba(35, 52, 70, 0.78);
+
+    color: #fff8e9;
+
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+
+    animation: notice-appear 350ms ease;
+}
+
+
+.ready-notice-content {
+    flex: 1;
+}
+
+
+.ready-notice h3 {
+    margin: 0 0 7px;
+
+    color: #f2d49a;
+
+    font-size: 19px;
+    line-height: 1.4;
+}
+
+
+.ready-notice p {
+    margin: 0;
+
+    color: #e0e7ef;
+
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* View itinerary button */
+.view-itinerary-button {
+    flex-shrink: 0;
+
+    padding: 12px 20px;
 
     border: none;
     border-radius: 9px;
 
-    font-size: 17px;
-    font-weight: bold;
-    cursor: pointer;
+    background: #c99545;
 
-    transition: 0.3s ease;
+    color: #ffffff;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+    white-space: nowrap;
+
+    transition:
+        background 180ms ease,
+        transform 180ms ease;
 }
 
-/* Button hover */
-button:hover {
-    background-color: #102849;
+
+.view-itinerary-button:hover {
+    background: #aa7933;
+
     transform: translateY(-2px);
 }
 
-/* Server response heading */
-h3 {
-    max-width: 700px;
-    margin: 30px auto 12px;
-    color: white;
-}
 
-/* Server response display */
-pre {
-    max-width: 700px;
-    margin: 0 auto;
+/* Notification animation */
+@keyframes notice-appear {
 
-    padding: 20px;
-    border-radius: 12px;
-
-    background-color: rgba(255, 255, 255, 0.96);
-    color: #243247;
-
-    overflow-x: auto;
-    white-space: pre-wrap;
-    line-height: 1.6;
-}
-
-/* Mobile responsive design */
-@media (max-width: 600px) {
-
-    body {
-        padding: 25px 15px;
+    from {
+        opacity: 0;
+        transform: translateY(10px);
     }
 
-    form {
-        padding: 25px 20px;
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 
-    p {
-        font-size: 19px;
-    }
 }
-/* Main travel plan section */
+
+
+/* =============================
+   Error messages
+   ============================= */
+
+.error-message {
+    max-width: 960px;
+
+    margin: 18px auto 0;
+
+    color: #ffd0ce;
+
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    text-align: center;
+}
+
+
+/* =============================
+   Generated travel plan
+   ============================= */
+
 .plan-result {
-    max-width: 700px;
-    margin: 35px auto;
-    color: white;
+    width: 100%;
+    max-width: 960px;
+
+    margin: 38px auto 0;
+
+    color: #f7f9fc;
+
+    scroll-margin-top: 25px;
 }
 
-/* Trip details card */
+
+.plan-result > h2 {
+    margin: 0 0 18px;
+
+    color: var(--gold-300);
+
+    font-size: 27px;
+
+    text-align: center;
+}
+
+
+/* Summary and itinerary cards */
 .trip-summary,
 .itinerary-card {
-    background: white;
+    margin-top: 18px;
+
+    padding: clamp(18px, 2.7vw, 28px);
+
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 17px;
+
+    background: rgba(255, 255, 255, 0.97);
+
+    color: var(--ink);
+
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+
+/* Card headings */
+.trip-summary h3,
+.itinerary-card > h3 {
+    margin: 0 0 14px;
+
+    color: var(--navy-800);
+
+    font-size: 19px;
+}
+
+
+/* Trip summary content */
+.trip-summary pre {
+    margin: 0;
+
+    padding: 14px;
+
+    border-radius: 10px;
+
+    background: #f3f6fa;
+
+    color: #33445a;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+
+    line-height: 1.7;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* Itinerary content */
+.markdown-content {
+    padding: 20px;
+
+    border-radius: 12px;
+
+    background: #f6f8fb;
+
     color: #263445;
-    padding: 25px;
-    margin-top: 20px;
-    border-radius: 15px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+
+    font-size: 15px;
+    line-height: 1.75;
+
+    overflow-wrap: anywhere;
 }
 
-/* Section headings */
-.plan-result h2 {
-    text-align: center;
-    color: #f8bd2f;
-}
 
-.plan-result h3 {
-    color: #183b70;
+.markdown-content > p:first-child {
     margin-top: 0;
 }
 
-/* Preserve itinerary formatting */
-.plan-result pre {
-    background: #f7f8fa;
-    padding: 15px;
-    border-radius: 8px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    line-height: 1.7;
-    font-family: Arial, sans-serif;
+
+.markdown-content p {
+    margin: 0 0 14px;
+
+    color: #33445a;
+
+    text-align: left;
+
+    font-size: 15px;
 }
 
-/* Error message */
-#errorMessage {
-    color: #ffb4b4;
-    text-align: center;
-    font-weight: bold;
-}
-/* Markdown itinerary container */
-.markdown-content {
-    background: #f7f8fa;
-    padding: 20px;
-    border-radius: 10px;
-
-    color: #263445;
-    font-size: 16px;
-    line-height: 1.8;
-
-    overflow-wrap: anywhere;
-}
 
 /* Itinerary headings */
 .markdown-content h1,
 .markdown-content h2,
 .markdown-content h3 {
-    color: #183b70;
+    margin: 22px 0 11px;
+
+    color: var(--navy-800);
+
     text-align: left;
-    margin-top: 22px;
-    margin-bottom: 12px;
 }
 
-/* Paragraphs */
-.markdown-content p {
-    text-align: left;
-    color: #263445;
-    font-size: 16px;
-    margin-bottom: 14px;
+
+.markdown-content h1 {
+    font-size: 25px;
 }
 
-/* Bold text */
+
+.markdown-content h2 {
+    font-size: 21px;
+}
+
+
+.markdown-content h3 {
+    font-size: 18px;
+}
+
+
 .markdown-content strong {
-    color: #183b70;
+    color: var(--navy-800);
 }
 
-/* Lists */
+
 .markdown-content ul,
 .markdown-content ol {
+    margin: 0 0 18px;
+
     padding-left: 25px;
-    margin-bottom: 18px;
 }
 
-/* List items */
+
 .markdown-content li {
-    margin-bottom: 8px;
+    margin-bottom: 7px;
 }
 
-/* Horizontal divider */
+
 .markdown-content hr {
-    border: 0;
-    border-top: 1px solid #d4dce8;
     margin: 20px 0;
+
+    border: 0;
+    border-top: 1px solid #dce3ec;
 }
+
+
 /* Individual day cards */
 .day-card {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 204, 92, 0.3);
-    border-radius: 14px;
-    padding: 22px;
-    margin: 20px 0;
+    margin: 18px 0;
+
+    padding: 20px;
+
+    border: 1px solid #dfe6ef;
+    border-radius: 13px;
+
+    background: #ffffff;
+
+    color: #33445a;
+
+    box-shadow: 0 4px 12px rgba(26, 49, 78, 0.05);
 }
 
-/* Day heading */
+
 .day-card h3 {
-    color: #ffcc5c;
-    margin-bottom: 18px;
+    margin: 0 0 15px;
+
+    color: var(--navy-800);
+
+    font-size: 18px;
 }
 
-/* Morning, afternoon and evening */
+
 .day-card h4 {
-    color: #f1d48a;
-    margin-top: 18px;
-    margin-bottom: 8px;
+    margin: 17px 0 7px;
+
+    color: #9b6d2f;
+
+    font-size: 14px;
 }
+
 
 .day-card ul {
     padding-left: 22px;
 }
 
+
 .day-card li {
-    margin-bottom: 8px;
+    margin-bottom: 7px;
+
     line-height: 1.6;
 }
 
-/* Daily estimated cost */
+
 .day-card p {
-    color: #ffcc5c;
-    font-weight: bold;
-    margin-top: 18px;
+    margin: 16px 0 0;
+
+    color: #8b622d;
+
+    font-weight: 700;
+    text-align: left;
 }
 
-/* Budget breakdown grid */
+
+/* Budget breakdown */
 .budget-grid {
     display: grid;
+
     grid-template-columns: repeat(
         auto-fit,
-        minmax(180px, 1fr)
+        minmax(190px, 1fr)
     );
-    gap: 14px;
-    margin: 18px 0;
+
+    gap: 12px;
+
+    margin: 16px 0 20px;
 }
 
+
 .budget-grid p {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 204, 92, 0.25);
-    border-radius: 10px;
-    padding: 16px;
     margin: 0;
+
+    padding: 14px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    background: #ffffff;
+
+    color: #33445a;
+
+    font-size: 13px;
+    font-weight: 600;
+
     text-transform: capitalize;
 }
 
-/* Important notes */
+
+/* Budget status */
+.budget-status {
+    padding: 13px 15px;
+
+    border: 1px solid rgba(201, 149, 69, 0.38);
+    border-radius: 10px;
+
+    background: rgba(229, 189, 117, 0.16);
+
+    color: #76501f !important;
+
+    font-weight: 700;
+}
+
+
 #itinerary > ul {
     padding-left: 22px;
 }
 
+
 #itinerary > ul li {
     margin-bottom: 8px;
 }
-/* Travel preference dropdowns */
-select {
-    display: block;
-    width: 100%;
-    padding: 13px 14px;
-    margin-bottom: 25px;
 
-    background-color: white;
-    color: #243247;
 
-    border: 1px solid #d4d9e2;
-    border-radius: 8px;
+/* =============================
+   Responsive design
+   ============================= */
 
-    font-size: 16px;
+@media (max-width: 760px) {
+
+    body {
+        padding: 27px 16px 42px;
+    }
+
+
+    .trip-form {
+        max-width: 640px;
+    }
+
+
+    .activity-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+
+    .map-pin {
+        opacity: 0.7;
+
+        transform: translate(-50%, -50%) scale(0.85);
+    }
+
+
+    .pin-label {
+        font-size: 8px;
+    }
+
 }
 
-/* Dropdown focus effect */
-select:focus {
-    outline: none;
-    border: 2px solid #183b70;
-    box-shadow: 0 0 7px rgba(24, 59, 112, 0.3);
+
+/* Mobile layout */
+@media (max-width: 560px) {
+
+    body {
+        padding: 23px 13px 35px;
+    }
+
+
+    .page-header {
+        margin-bottom: 22px;
+    }
+
+
+    .page-subtitle {
+        font-size: 15px;
+    }
+
+
+    .trip-form {
+        padding: 22px 17px;
+
+        border-radius: 18px;
+    }
+
+
+    .form-grid {
+        grid-template-columns: 1fr;
+
+        gap: 16px;
+    }
+
+
+    .preferences-heading {
+        display: block;
+    }
+
+
+    .preferences-heading p {
+        margin-top: 5px;
+    }
+
+
+    .activity-options {
+        grid-template-columns: 1fr 1fr;
+
+        gap: 8px;
+    }
+
+
+    .activity-option {
+        padding: 9px;
+
+        font-size: 12px;
+    }
+
+
+    .map-pin {
+        opacity: 0.45;
+
+        transform: translate(-50%, -50%) scale(0.72);
+    }
+
+
+    .pin-label {
+        display: none;
+    }
+
+
+    .markdown-content {
+        padding: 14px;
+    }
+
+
+    .day-card {
+        padding: 15px;
+    }
+
+
+    .budget-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    /* Ready notification on mobile */
+    .ready-notice {
+        flex-direction: column;
+
+        align-items: stretch;
+
+        text-align: center;
+    }
+
+
+    .view-itinerary-button {
+        width: 100%;
+    }
+
 }
 
-/* Activity checkbox layout */
-.activity-options {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 10px;
-    margin-bottom: 25px;
+
+/* Accessibility: reduce animations when requested */
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    .map-pin {
+        animation: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
+
+}
+/* =================================
+   Separate activity time cards
+   ================================= */
+
+.activity-period-card {
+
+    margin: 14px 0;
+    padding: 15px 17px;
+
+    border: 1px solid transparent;
+    border-radius: 13px;
+
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
 }
 
-/* Individual activity options */
-.activity-options label {
+
+/* Morning — Champagne cream */
+.morning-card {
+
+    background: #fff7e8;
+    border-color: #f0dfbe;
+
+}
+
+.morning-card h4 {
+    color: #8b622d;
+}
+
+
+/* Afternoon — Soft blue */
+.afternoon-card {
+
+    background: #edf5ff;
+    border-color: #d2e3f7;
+
+}
+
+.afternoon-card h4 {
+    color: #35658f;
+}
+
+
+/* Evening — Soft lavender */
+.evening-card {
+
+    background: #f1effa;
+    border-color: #ddd8f0;
+
+}
+
+.evening-card h4 {
+    color: #63558e;
+}
+
+
+/* Activity card heading */
+.activity-period-heading {
+
     display: flex;
     align-items: center;
+
     gap: 10px;
 
-    margin: 0;
-    padding: 10px 12px;
+    margin-bottom: 10px;
 
-    background: rgba(255, 255, 255, 0.4);
-    border-radius: 8px;
-
-    font-size: 15px;
-    cursor: pointer;
 }
 
-/* Checkbox sizing */
-.activity-options input[type="checkbox"] {
-    display: inline-block;
-    width: 18px;
-    height: 18px;
-    padding: 0;
+
+/* Time heading text */
+.activity-period-heading h4 {
+
     margin: 0;
+
+    font-size: 14px;
+    font-weight: 700;
+
+}
+
+
+/* Time icons */
+.activity-period-icon {
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
     flex-shrink: 0;
-    accent-color: #183b70;
-}
-/* Loading message */
-.loading-message {
-    color: #183b70;
-    font-size: 16px;
-    font-weight: bold;
-    text-align: center;
-    margin: 18px 0 0;
+
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.75);
+
+    font-size: 18px;
+
 }
 
-/* Disabled submit button */
-button:disabled {
-    background-color: #64748b;
-    cursor: not-allowed;
-    opacity: 0.8;
-    transform: none;
+
+/* Activity lists */
+.activity-period-card ul {
+
+    margin: 0;
+
+    padding-left: 25px;
+
+    color: #33445a;
+
+}
+
+
+.activity-period-card li {
+
+    margin-bottom: 7px;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+}
+
+
+.activity-period-card li:last-child {
+
+    margin-bottom: 0;
+
+}
+/* =================================
+   Budget pie chart
+   ================================= */
+
+.budget-chart-layout {
+
+    display: grid;
+
+    grid-template-columns: 220px 1fr;
+
+    align-items: center;
+
+    gap: 28px;
+
+    margin: 20px 0;
+
+    padding: 22px;
+
+    background: #f6f8fb;
+
+    border: 1px solid #e2e8f0;
+
+    border-radius: 14px;
+
+}
+
+
+/* Pie chart */
+.budget-pie-chart {
+
+    width: 190px;
+
+    height: 190px;
+
+    border-radius: 50%;
+
+    border: 4px solid white;
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+
+    justify-self: center;
+
+}
+
+
+/* Legend */
+.budget-legend {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 13px;
+
+}
+
+
+.budget-legend-item {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 11px;
+
+}
+
+
+.budget-legend-dot {
+
+    width: 13px;
+
+    height: 13px;
+
+    flex-shrink: 0;
+
+    border-radius: 4px;
+
+}
+
+
+.budget-legend-details {
+
+    display: grid;
+
+    grid-template-columns: 1fr auto;
+
+    gap: 3px 12px;
+
+    width: 100%;
+
+}
+
+
+.budget-category-name {
+
+    color: #33445a;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    text-transform: capitalize;
+
+}
+
+
+.budget-category-amount {
+
+    color: #203047;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+}
+
+
+.budget-legend-details small {
+
+    grid-column: 1 / -1;
+
+    color: #8994a3;
+
+    font-size: 11px;
+
+}
+
+
+/* Mobile chart layout */
+@media (max-width: 600px) {
+
+    .budget-chart-layout {
+
+        grid-template-columns: 1fr;
+
+        gap: 22px;
+
+        padding: 17px;
+
+    }
+
+    .budget-pie-chart {
+
+        width: 170px;
+
+        height: 170px;
+
+    }
+
 }

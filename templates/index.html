@@ -4,190 +4,603 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>AI Travel Planner</title>
 
-    <!-- connect the external CSS file -->
-    <!-- rel = "stylesheet tell the browser that this file contains CSS styling"-->
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
+    <!-- Decorative capital-city location pins -->
+    <div class="map-decoration" aria-hidden="true">
 
-<!-- this is the main heading of the web page-->
- <!-- added span between both for more visual impact-->
-<h1><span>AI Travel</span> Planner</h1>
-<p>Plan your next journey with us.</p>
+        <span class="map-pin pin-ottawa">
+            <span class="pin-label">Ottawa</span>
+        </span>
 
-<form id="tripForm"> <!-- group all user inputs-->
+        <span class="map-pin pin-washington">
+            <span class="pin-label">Washington, D.C.</span>
+        </span>
 
-    <label>Destination:</label>
-    <input type="text" id="destination" required> <!-- id give a unique identifier -->
+        <span class="map-pin pin-london">
+            <span class="pin-label">London</span>
+        </span>
 
-    
+        <span class="map-pin pin-paris">
+            <span class="pin-label">Paris</span>
+        </span>
 
-    <label>Start Date:</label>
-    <input type="date" id="start_date" required>
+        <span class="map-pin pin-new-delhi">
+            <span class="pin-label">New Delhi</span>
+        </span>
 
+        <span class="map-pin pin-tokyo">
+            <span class="pin-label">Tokyo</span>
+        </span>
 
-    <label>End Date:</label>
-    <input type="date" id="end_date" required>
+        <span class="map-pin pin-canberra">
+            <span class="pin-label">Canberra</span>
+        </span>
 
-    
-    <label>Budget:</label>
-    <input type="number" id="budget" min="1" required>
-
-    <!-- Traveller Type -->
-    <label>Who is travelling?</label>
-    <select id="traveller_type" required>
-        <option value="solo">Solo</option>
-        <option value="couple">Couple</option>
-        <option value="family">Family</option>
-        <option value="friends">Friends</option>
-    </select>
-
-    <!-- Travel Pace -->
-    <label>Preferred Travel Pace:</label>
-    <select id="travel_pace" required>
-        <option value="relaxed">Relaxed</option>
-        <option value="balanced" selected>Balanced</option>
-        <option value="packed">Packed</option>
-    </select>
-
-    <!-- Accommodation -->
-    <label>Accommodation Preference:</label>
-    <select id="accommodation" required>
-        <option value="budget">Budget</option>
-        <option value="standard" selected>Standard</option>
-        <option value="luxury">Luxury</option>
-    </select>
-
-    <!-- Transport -->
-    <label>Preferred Transport:</label>
-    <select id="transport_preference" required>
-        <option value="public">Public Transport</option>
-        <option value="private">Private Cab</option>
-        <option value="rental">Rental Vehicle</option>
-        <option value="mixed" selected>Mixed</option>
-    </select>
-
-    <!-- Food -->
-    <label>Food Preference:</label>
-    <select id="food_preference" required>
-        <option value="vegetarian">Vegetarian</option>
-        <option value="non_vegetarian">Non-Vegetarian</option>
-        <option value="no_preference" selected>No Preference</option>
-    </select>
-
-    <!-- Activities -->
-    <label>Activities You Enjoy:</label>
-
-    <div class="activity-options">
-        <label><input type="checkbox" name="activities" value="history_culture"> History & Culture</label>
-        <label><input type="checkbox" name="activities" value="adventure"> Adventure</label>
-        <label><input type="checkbox" name="activities" value="nature"> Nature & Wildlife</label>
-        <label><input type="checkbox" name="activities" value="food"> Food Experiences</label>
-        <label><input type="checkbox" name="activities" value="shopping"> Shopping</label>
-        <label><input type="checkbox" name="activities" value="nightlife"> Nightlife</label>
-        <label><input type="checkbox" name="activities" value="relaxation"> Relaxation</label>
     </div>
 
-<button type="submit" id="submitButton">
-    Create Travel Plan
-</button>
 
-<p id="loadingMessage" class="loading-message" hidden>
-    Generating your personalised travel itinerary...
-</p>
+    <div class="site-container">
 
-</form>
+        <!-- Page heading -->
+        <header class="page-header">
 
-<!-- display the response recieved from the flask-->
- <!-- h3 creates the heading, pre displays the result while preserving formatting and line breaks-->
-<!-- AI-generated travel plan -->
-<section id="planResult" class="plan-result" hidden>
+            <p class="page-eyebrow">
+                Discover more. Travel better.
+            </p>
 
-    <h2>Your Travel Plan</h2>
+            <h1><span>AI Travel</span> Planner</h1>
 
-    <!-- Display basic trip information -->
-    <div class="trip-summary">
-        <h3>Trip Details</h3>
-        <pre id="tripSummary"></pre>
+            <p class="page-subtitle">
+                Plan your next journey with us.
+            </p>
+
+        </header>
+
+
+        <main class="main-content">
+
+            <!-- Main travel form -->
+            <form id="tripForm" class="trip-form">
+
+                <!-- Essential trip details -->
+                <div class="form-grid">
+
+                    <div class="form-field">
+
+                        <label for="destination">Destination</label>
+
+                        <input
+                            type="text"
+                            id="destination"
+                            placeholder="e.g. Kyoto, Japan"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-field">
+
+                        <label for="budget">Budget (₹)</label>
+
+                        <input
+                            type="number"
+                            id="budget"
+                            min="1"
+                            placeholder="Enter your total budget"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-field">
+
+                        <label for="start_date">Start Date</label>
+
+                        <input
+                            type="date"
+                            id="start_date"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-field">
+
+                        <label for="end_date">End Date</label>
+
+                        <input
+                            type="date"
+                            id="end_date"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Travel preferences -->
+                <section
+                    class="preferences-section"
+                    aria-labelledby="preferencesTitle"
+                >
+
+                    <div class="preferences-heading">
+
+                        <h2 id="preferencesTitle">
+                            Personalise your journey
+                        </h2>
+
+                        <p>
+                            Choose the preferences that suit your trip.
+                        </p>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+                        <!-- Traveller type -->
+                        <div class="form-field">
+
+                            <label for="traveller_type">
+                                Who is travelling?
+                            </label>
+
+                            <select id="traveller_type" required>
+
+                                <option value="solo">Solo</option>
+                                <option value="couple">Couple</option>
+                                <option value="family">Family</option>
+                                <option value="friends">Friends</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Travel pace -->
+                        <div class="form-field">
+
+                            <label for="travel_pace">
+                                Preferred Travel Pace
+                            </label>
+
+                            <select id="travel_pace" required>
+
+                                <option value="relaxed">Relaxed</option>
+
+                                <option value="balanced" selected>
+                                    Balanced
+                                </option>
+
+                                <option value="packed">Packed</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Accommodation -->
+                        <div class="form-field">
+
+                            <label for="accommodation">
+                                Accommodation Preference
+                            </label>
+
+                            <select id="accommodation" required>
+
+                                <option value="budget">Budget</option>
+
+                                <option value="standard" selected>
+                                    Standard
+                                </option>
+
+                                <option value="luxury">Luxury</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Transport -->
+                        <div class="form-field">
+
+                            <label for="transport_preference">
+                                Preferred Transport
+                            </label>
+
+                            <select id="transport_preference" required>
+
+                                <option value="public">
+                                    Public Transport
+                                </option>
+
+                                <option value="private">
+                                    Private Cab
+                                </option>
+
+                                <option value="rental">
+                                    Rental Vehicle
+                                </option>
+
+                                <option value="mixed" selected>
+                                    Mixed
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Food -->
+                        <div class="form-field">
+
+                            <label for="food_preference">
+                                Food Preference
+                            </label>
+
+                            <select id="food_preference" required>
+
+                                <option value="vegetarian">
+                                    Vegetarian
+                                </option>
+
+                                <option value="non_vegetarian">
+                                    Non-Vegetarian
+                                </option>
+
+                                <option value="no_preference" selected>
+                                    No Preference
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Activity preferences -->
+                    <div class="activity-section">
+
+                        <span class="form-section-label">
+                            Activities You Enjoy
+                        </span>
+
+                        <div class="activity-options">
+
+                            <label class="activity-option">
+                                <input
+                                    type="checkbox"
+                                    name="activities"
+                                    value="history_culture"
+                                >
+                                History &amp; Culture
+                            </label>
+
+                            <label class="activity-option">
+                                <input
+                                    type="checkbox"
+                                    name="activities"
+                                    value="adventure"
+                                >
+                                Adventure
+                            </label>
+
+                            <label class="activity-option">
+                                <input
+                                    type="checkbox"
+                                    name="activities"
+                                    value="nature"
+                                >
+                                Nature &amp; Wildlife
+                            </label>
+
+                            <label class="activity-option">
+                                <input
+                                    type="checkbox"
+                                    name="activities"
+                                    value="food"
+                                >
+                                Food Experiences
+                            </label>
+
+                            <label class="activity-option">
+                                <input
+                                    type="checkbox"
+                                    name="activities"
+                                    value="shopping"
+                                >
+                                Shopping
+                            </label>
+
+                            <label class="activity-option">
+                                <input
+                                    type="checkbox"
+                                    name="activities"
+                                    value="nightlife"
+                                >
+                                Nightlife
+                            </label>
+
+                            <label class="activity-option">
+                                <input
+                                    type="checkbox"
+                                    name="activities"
+                                    value="relaxation"
+                                >
+                                Relaxation
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- Submit button and loading message -->
+                <div class="form-actions">
+
+                    <button type="submit" id="submitButton">
+                        Create Travel Plan
+                    </button>
+
+                    <p
+                        id="loadingMessage"
+                        class="loading-message"
+                        aria-live="polite"
+                        hidden
+                    >
+                        Generating your personalised travel itinerary...
+                    </p>
+
+                </div>
+
+            </form>
+
+
+            <!-- NEW: Travel plan ready notification -->
+            <div id="readyNotice" class="ready-notice" hidden>
+
+                <div class="ready-notice-content">
+
+                    <h3>✓ Your Travel Plan Is Ready!</h3>
+
+                    <p>
+                        Your personalised itinerary has been generated.
+                        Scroll down to explore your journey.
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="viewItineraryButton"
+                    class="view-itinerary-button"
+                >
+                    View Itinerary ↓
+                </button>
+
+            </div>
+
+
+            <!-- Generated travel plan -->
+            <section id="planResult" class="plan-result" hidden>
+
+                <h2>Your Travel Plan</h2>
+
+
+                <!-- Trip details -->
+                <div class="trip-summary">
+
+                    <h3>Trip Details</h3>
+
+                    <pre id="tripSummary"></pre>
+
+                </div>
+
+
+                <!-- AI-generated itinerary -->
+                <div class="itinerary-card">
+
+                    <h3>Your AI-Generated Itinerary</h3>
+
+                    <div
+                        id="itinerary"
+                        class="markdown-content"
+                    ></div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Error messages -->
+            <p
+                id="errorMessage"
+                class="error-message"
+                role="alert"
+                aria-live="polite"
+            ></p>
+
+        </main>
+
     </div>
-
-    <!-- Display Gemini-generated itinerary -->
-    <div class="itinerary-card">
-        <h3>Your AI-Generated Itinerary</h3>
-        <!-- chaning to remove the markdown formatting symbols -->
-        <div id="itinerary" class="markdown-content"></div>
-    </div>
-
-</section>
-
-<!-- Display errors -->
-<p id="errorMessage" role="alert"></p>
 
 
     <script>
 
-    // Select the HTML form and result area 
-    const form = document.getElementById("tripForm");
+        // Select HTML elements
+        const form = document.getElementById("tripForm");
 
-    const planResult = document.getElementById("planResult");
-    const tripSummary = document.getElementById("tripSummary");
-    const itineraryOutput = document.getElementById("itinerary");
-    const errorMessage = document.getElementById("errorMessage");
-    const submitButton = document.getElementById("submitButton");
-    const loadingMessage = document.getElementById("loadingMessage");
+        const planResult = document.getElementById("planResult");
 
-// Function to display the structured AI-generated itinerary
-        function renderItinerary(itinerary,userBudget) {
+        const tripSummary = document.getElementById("tripSummary");
 
-            // Clear the previous itinerary
+        const itineraryOutput = document.getElementById("itinerary");
+
+        const errorMessage = document.getElementById("errorMessage");
+
+        const submitButton = document.getElementById("submitButton");
+
+        const loadingMessage = document.getElementById("loadingMessage");
+
+
+        // NEW: Ready notification elements
+        const readyNotice = document.getElementById("readyNotice");
+
+        const viewItineraryButton =
+            document.getElementById("viewItineraryButton");
+
+
+        // Smoothly scroll to itinerary when the button is clicked
+        viewItineraryButton.addEventListener("click", function() {
+
+            planResult.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        });
+
+
+        // Function to display the structured AI-generated itinerary
+        function renderItinerary(itinerary, userBudget) {
+
+            // Clear previous itinerary
             itineraryOutput.replaceChildren();
+
 
             // Display overview
             const overview = document.createElement("p");
+
             overview.textContent = itinerary.overview;
+
             itineraryOutput.appendChild(overview);
+
 
             // Display each day's itinerary
             itinerary.days.forEach(day => {
 
                 const card = document.createElement("div");
+
                 card.className = "day-card";
 
+
                 const heading = document.createElement("h3");
+
                 heading.textContent =
                     `Day ${day.day_number}: ${day.title} (${day.date})`;
 
                 card.appendChild(heading);
 
+
                 // Function to display activities
-                function addActivities(title, activities) {
+        // Function to create separate activity time cards
+        function addActivities(title, activities, cardClass, icon) {
 
-                    if (!activities || activities.length === 0) return;
+            // Skip the section if there are no activities
+            if (!Array.isArray(activities) || activities.length === 0) {
+                return;
+            }
 
-                    const subheading = document.createElement("h4");
-                    subheading.textContent = title;
-                    card.appendChild(subheading);
+            // Create the activity card
+            const activityCard = document.createElement("div");
 
-                    const list = document.createElement("ul");
+            activityCard.className = `activity-period-card ${cardClass}`;
 
-                    activities.forEach(activity => {
-                        const item = document.createElement("li");
-                        item.textContent = activity;
-                        list.appendChild(item);
-                    });
 
-                    card.appendChild(list);
-                }
+            // Create heading container
+            const headingRow = document.createElement("div");
 
-                addActivities("Morning", day.morning);
-                addActivities("Afternoon", day.afternoon);
-                addActivities("Evening", day.evening);
+            headingRow.className = "activity-period-heading";
+
+
+            // Create the icon
+            const iconElement = document.createElement("span");
+
+            iconElement.className = "activity-period-icon";
+
+            iconElement.textContent = icon;
+
+            iconElement.setAttribute("aria-hidden", "true");
+
+
+            // Create the time heading
+            const subheading = document.createElement("h4");
+
+            subheading.textContent = title;
+
+
+            // Add icon and heading
+            headingRow.appendChild(iconElement);
+
+            headingRow.appendChild(subheading);
+
+
+            // Create activity list
+            const list = document.createElement("ul");
+
+
+            // Add each activity
+            activities.forEach(activity => {
+
+                const item = document.createElement("li");
+
+                item.textContent = activity;
+
+                list.appendChild(item);
+
+            });
+
+
+            // Put everything inside the card
+            activityCard.appendChild(headingRow);
+
+            activityCard.appendChild(list);
+
+
+            // Add the card to the daily itinerary
+            card.appendChild(activityCard);
+
+        }
+
+
+        // Create three separate activity cards
+
+        addActivities(
+            "Morning",
+            day.morning,
+            "morning-card",
+            "🌅"
+        );
+
+        addActivities(
+            "Afternoon",
+            day.afternoon,
+            "afternoon-card",
+            "☀️"
+        );
+
+        addActivities(
+            "Evening",
+            day.evening,
+            "evening-card",
+            "🌙"
+        );
+
 
                 // Display estimated daily cost
                 const cost = document.createElement("p");
@@ -197,38 +610,196 @@
 
                 card.appendChild(cost);
 
+
                 itineraryOutput.appendChild(card);
+
             });
 
+
             // Display budget breakdown
-            const budgetHeading = document.createElement("h3");
-            budgetHeading.textContent = "Budget Breakdown";
-            itineraryOutput.appendChild(budgetHeading);
+            // Display budget breakdown heading
+        const budgetHeading = document.createElement("h3");
+        budgetHeading.textContent = "Budget Breakdown";
 
-            const budgetGrid = document.createElement("div");
-            budgetGrid.className = "budget-grid";
+        itineraryOutput.appendChild(budgetHeading);
 
-            Object.entries(itinerary.budget_breakdown).forEach(([key, value]) => {
 
-                const item = document.createElement("p");
+        // Get budget categories, excluding the total
+        const budgetEntries = Object.entries(
+            itinerary.budget_breakdown
+        ).filter(([key, value]) =>
+            key !== "total_estimated_inr" &&
+            Number.isFinite(Number(value)) &&
+            Number(value) > 0
+        );
+
+
+        // Calculate total of budget categories
+        const chartTotal = budgetEntries.reduce(
+            (sum, [key, value]) => sum + Number(value),
+            0
+        );
+
+
+        // Colours for pie chart
+        const chartColors = [
+            "#C99545",
+            "#547A9D",
+            "#7B8F75",
+            "#9A7BA8",
+            "#C77C66",
+            "#6F9C9A",
+            "#B69A63",
+            "#78859A"
+        ];
+
+
+        // Create chart layout
+        const chartLayout = document.createElement("div");
+        chartLayout.className = "budget-chart-layout";
+
+
+        if (chartTotal > 0) {
+
+            // Create pie chart
+            const pieChart = document.createElement("div");
+            pieChart.className = "budget-pie-chart";
+
+            pieChart.setAttribute(
+                "role",
+                "img"
+            );
+
+            pieChart.setAttribute(
+                "aria-label",
+                "Pie chart showing estimated travel budget distribution"
+            );
+
+
+            // Calculate chart slices
+            let currentPercentage = 0;
+
+            const chartSlices = budgetEntries.map(
+                ([key, value], index) => {
+
+                    const percentage =
+                        (Number(value) / chartTotal) * 100;
+
+                    const start = currentPercentage;
+
+                    currentPercentage += percentage;
+
+                    return `${chartColors[index % chartColors.length]} ${start}% ${currentPercentage}%`;
+
+                }
+            );
+
+
+            // Apply slices to pie chart
+            pieChart.style.background =
+                `conic-gradient(${chartSlices.join(", ")})`;
+
+
+            // Create legend
+            const legend = document.createElement("div");
+            legend.className = "budget-legend";
+
+
+            // Add each category to legend
+            budgetEntries.forEach(([key, value], index) => {
+
+                const legendItem = document.createElement("div");
+
+                legendItem.className = "budget-legend-item";
+
+
+                // Colour indicator
+                const dot = document.createElement("span");
+
+                dot.className = "budget-legend-dot";
+
+                dot.style.background =
+                    chartColors[index % chartColors.length];
+
+
+                // Category details
+                const details = document.createElement("div");
+
+                details.className = "budget-legend-details";
+
 
                 const label = key
                     .replace("_inr", "")
                     .replaceAll("_", " ");
 
-                item.textContent =
-                    `${label}: ₹${Number(value).toLocaleString("en-IN")}`;
 
-                budgetGrid.appendChild(item);
+                const categoryName = document.createElement("span");
+
+                categoryName.className = "budget-category-name";
+
+                categoryName.textContent = label;
+
+
+                const amount = document.createElement("span");
+
+                amount.className = "budget-category-amount";
+
+                amount.textContent =
+                    `₹${Number(value).toLocaleString("en-IN")}`;
+
+
+                const percentage = (
+                    Number(value) / chartTotal * 100
+                ).toFixed(1);
+
+
+                const percentageText = document.createElement("small");
+
+                percentageText.textContent = `${percentage}%`;
+
+
+                details.appendChild(categoryName);
+
+                details.appendChild(amount);
+
+                details.appendChild(percentageText);
+
+
+                legendItem.appendChild(dot);
+
+                legendItem.appendChild(details);
+
+                legend.appendChild(legendItem);
+
             });
 
-            itineraryOutput.appendChild(budgetGrid);
+
+            chartLayout.appendChild(pieChart);
+
+            chartLayout.appendChild(legend);
+
+        } else {
+
+            chartLayout.textContent = "Budget breakdown is unavailable.";
+
+        }
+
+
+            itineraryOutput.appendChild(chartLayout);
+
+
+            
+
             // Compare estimated trip cost with user's budget
             const totalCost = Number(
                 itinerary.budget_breakdown.total_estimated_inr
             );
 
+
             const budgetStatus = document.createElement("p");
+
+            budgetStatus.className = "budget-status";
+
 
             if (totalCost <= Number(userBudget)) {
 
@@ -243,162 +814,230 @@
 
                 budgetStatus.textContent =
                     `Budget exceeded by ₹${extra.toLocaleString("en-IN")}`;
+
             }
 
+
             itineraryOutput.appendChild(budgetStatus);
+
 
             // Display important notes
             if (itinerary.notes && itinerary.notes.length > 0) {
 
                 const notesHeading = document.createElement("h3");
+
                 notesHeading.textContent = "Important Notes";
+
                 itineraryOutput.appendChild(notesHeading);
+
 
                 const notesList = document.createElement("ul");
 
+
                 itinerary.notes.forEach(note => {
+
                     const item = document.createElement("li");
+
                     item.textContent = note;
+
                     notesList.appendChild(item);
+
                 });
 
+
                 itineraryOutput.appendChild(notesList);
+
             }
+
         }
-    //here it waites till the user submits the form 
-    //listener waits for the event
-    form.addEventListener("submit", async function(event) {
 
-        // Prevent the webpage from refreshing 
-        event.preventDefault();
-        // Prevent duplicate submissions
-        submitButton.disabled = true;
 
-        // Change button text
-        submitButton.textContent = "Generating...";
+        // Wait until the user submits the form
+        form.addEventListener("submit", async function(event) {
 
-        // Show loading message
-        loadingMessage.hidden = false;
+            // Prevent webpage refresh
+            event.preventDefault();
 
-        // Clear previous errors
-errorMessage.textContent = "";
 
-        // collect the travel detailes entered by the user 
-         // creating a javascript object containing the all 4 travele details
-        // Collect all travel details and preferences
-        // Collect all travel details and preferences
-// Collect all travel details and preferences
-    const tripData = {
+            // Prevent duplicate submissions
+            submitButton.disabled = true;
 
-        // Basic trip details
-        destination: document.getElementById("destination").value,
-        start_date: document.getElementById("start_date").value,
-        end_date: document.getElementById("end_date").value,
-        budget: Number(document.getElementById("budget").value),
+            submitButton.textContent = "Generating...";
 
-        // Traveller preferences
-        traveller_type: document.getElementById("traveller_type").value,
-        travel_pace: document.getElementById("travel_pace").value,
-        accommodation: document.getElementById("accommodation").value,
-        transport_preference: document.getElementById("transport_preference").value,
-        food_preference: document.getElementById("food_preference").value,
 
-        // Collect selected activities
-        activities: Array.from(
-            document.querySelectorAll('input[name="activities"]:checked')
-        ).map(checkbox => checkbox.value)
+            // Show loading message
+            loadingMessage.hidden = false;
 
-    };
-        try{
-
-            // send the travel data to the flask backend 
-             // bascially we are sending a post request
-            const response = await fetch ("/api/plan", {
-
-                method: "POST",
-                // specify the content type and send the data as JSON
-                headers: {
-                    "Content-Type": "application/json"
-
-                },
-                // convert the javascript obj into Json string
-                body: JSON.stringify(tripData)
-
-            });
-            // Read the response from Flask
-            // Safely read the Flask response
-            let data;
-
-            try {
-                data = await response.json();
-            } catch (error) {
-                throw new Error(
-                    "The server returned an invalid response. Please try again."
-                );
-            }
-
-            // Check whether the request was successful
-            if (!response.ok) {
-
-                planResult.hidden = true;
-
-                errorMessage.textContent =
-                    data.message ||
-                    (data.missing_fields
-                        ? "Missing fields: " + data.missing_fields.join(", ")
-                        : "Unable to generate itinerary.");
-
-                return;
-            }
 
             // Clear previous errors
             errorMessage.textContent = "";
 
-            // Display trip details
-            tripSummary.textContent =
-                "Destination: " + data.trip.destination +
-                "\nStart Date: " + data.trip.start_date +
-                "\nEnd Date: " + data.trip.end_date +
-                "\nBudget: ₹" + data.trip.budget;
 
-            
-            // Display the structured AI-generated itinerary
-            renderItinerary(data.itinerary,data.trip.Budget);
+            // Hide old results and notification during new generation
+            readyNotice.hidden = true;
+
+            planResult.hidden = true;
 
 
-            // Show the travel plan section
-            planResult.hidden = false;
+            // Collect travel details and preferences
+            const tripData = {
 
-        }
+                // Basic trip details
+                destination: document.getElementById("destination").value,
+
+                start_date: document.getElementById("start_date").value,
+
+                end_date: document.getElementById("end_date").value,
+
+                budget: Number(document.getElementById("budget").value),
+
+
+                // Traveller preferences
+                traveller_type: document.getElementById("traveller_type").value,
+
+                travel_pace: document.getElementById("travel_pace").value,
+
+                accommodation: document.getElementById("accommodation").value,
+
+                transport_preference:
+                    document.getElementById("transport_preference").value,
+
+                food_preference:
+                    document.getElementById("food_preference").value,
+
+
+                // Collect selected activities
+                activities: Array.from(
+                    document.querySelectorAll(
+                        'input[name="activities"]:checked'
+                    )
+                ).map(checkbox => checkbox.value)
+
+            };
+
+
+            try {
+
+                // Send travel data to Flask backend
+                const response = await fetch("/api/plan", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(tripData)
+
+                });
+
+
+                // Safely read Flask response
+                let data;
+
+                try {
+
+                    data = await response.json();
+
+                } catch (error) {
+
+                    throw new Error(
+                        "The server returned an invalid response. Please try again."
+                    );
+
+                }
+
+
+                // Check whether request was successful
+                if (!response.ok) {
+
+                    errorMessage.textContent =
+                        data.message ||
+                        (
+                            data.missing_fields
+                                ? "Missing fields: " +
+                                  data.missing_fields.join(", ")
+                                : "Unable to generate itinerary."
+                        );
+
+                    return;
+
+                }
+
+
+                // Clear previous errors
+                errorMessage.textContent = "";
+
+
+                // Display trip details
+                tripSummary.textContent =
+                    "Destination: " + data.trip.destination +
+                    "\nStart Date: " + data.trip.start_date +
+                    "\nEnd Date: " + data.trip.end_date +
+                    "\nBudget: ₹" + data.trip.budget;
+
+
+                // Display generated itinerary
+                renderItinerary(data.itinerary, data.trip.budget);
+
+
+                // Show the generated travel plan
+                planResult.hidden = false;
+
+
+                // NEW: Show ready notification
+                readyNotice.hidden = false;
+
+
+                // NEW: Scroll to the ready notification
+                readyNotice.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+            }
+
             catch (error) {
 
                 planResult.hidden = true;
 
-                // Display a user-friendly error
+                readyNotice.hidden = true;
+
+
+                // Display user-friendly error
                 if (error instanceof TypeError) {
+
                     errorMessage.textContent =
                         "Unable to connect to the server. Check your internet connection.";
+
                 } else {
+
                     errorMessage.textContent =
                         error.message || "Something went wrong. Please try again.";
+
                 }
 
                 console.error("Application error:", error);
+
             }
+
             finally {
 
-    // Enable the submit button again
-    submitButton.disabled = false;
+                // Enable submit button again
+                submitButton.disabled = false;
 
-    // Restore original button text
-    submitButton.textContent = "Create Travel Plan";
+                // Restore button text
+                submitButton.textContent = "Create Travel Plan";
 
-    // Hide loading message
-    loadingMessage.hidden = true;
-}
-    });
+                // Hide loading message
+                loadingMessage.hidden = true;
+
+            }
+
+        });
 
     </script>
 
-    </body>
-    </html>
+</body>
+
+</html>
